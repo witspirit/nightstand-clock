@@ -8,10 +8,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <title>Nightstand Clock</title>
     <!-- Bump the shared asset version when shipped CSS/JS changes. -->
-    <link rel="stylesheet" href="style.css?v=brightness-2">
+    <link rel="stylesheet" href="style.css?v=backgrounds-1">
 </head>
 
-<body>
+<body data-background="earth">
     <div id="earth-backdrop" aria-hidden="true">
         <img id="earth-still" alt="">
         <canvas id="earth-surface" width="512" height="512"></canvas>
@@ -29,11 +29,17 @@
             <div id="center-dot"></div>
         </div>
     </div>
-    <button id="brightness-toggle" type="button" aria-label="Show brightness controls"
+    <button id="brightness-toggle" type="button" aria-label="Show clock settings"
         aria-controls="brightness-panel" aria-expanded="false"></button>
-    <section id="brightness-panel" role="region" aria-label="Brightness controls" hidden>
-        <div class="brightness-heading">Brightness <button id="brightness-close" type="button">Hide</button></div>
-        <div id="brightness-mode" role="group" aria-label="Profile">
+    <section id="brightness-panel" role="region" aria-label="Clock settings" hidden>
+        <div class="brightness-heading">Clock settings <button id="brightness-close" type="button">Hide</button></div>
+        <div class="setting-options" id="background-mode" role="group" aria-label="Background">
+            <div>Background</div>
+            <button type="button" data-background="earth" aria-pressed="true">Earth</button>
+            <button type="button" data-background="gradient" aria-pressed="false">Gradient</button>
+        </div>
+        <div class="setting-options" id="brightness-mode" role="group" aria-label="Brightness profile">
+            <div>Brightness profile</div>
             <button type="button" data-profile="auto" aria-pressed="true">Auto</button>
             <button type="button" data-profile="day" aria-pressed="false">Day</button>
             <button type="button" data-profile="night" aria-pressed="false">Night</button>
@@ -41,16 +47,18 @@
         <p id="brightness-profile"></p>
         <label for="clock-brightness">Clock <span id="clock-brightness-value"></span></label>
         <input id="clock-brightness" type="range" min="0" max="100" step="1" value="12">
-        <label for="earth-brightness">Earth <span id="earth-brightness-value"></span></label>
-        <input id="earth-brightness" type="range" min="0" max="100" step="1" value="40">
+        <div id="earth-controls">
+            <label for="earth-brightness">Earth <span id="earth-brightness-value"></span></label>
+            <input id="earth-brightness" type="range" min="0" max="100" step="1" value="40">
+        </div>
         <p>Auto: Day 08:00–20:00, Night 20:00–08:00 (local time). Select Day or Night to adjust and preview it.</p>
         <p id="brightness-storage">Settings save on this device. Tap the top-right corner to show or hide controls.</p>
     </section>
-    <!-- Apply saved intensity before starting the clock or loading Earth imagery. -->
-    <script src="brightness.js?v=brightness-2"></script>
-    <script src="script.js?v=brightness-2"></script>
-    <script src="earth-math.js?v=brightness-2"></script>
-    <script src="earth.js?v=brightness-2"></script>
+    <!-- Apply saved settings before starting the clock or loading Earth imagery. -->
+    <script src="brightness.js?v=backgrounds-1"></script>
+    <script src="script.js?v=backgrounds-1"></script>
+    <script src="earth-math.js?v=backgrounds-1"></script>
+    <script src="earth.js?v=backgrounds-1"></script>
 </body>
 
 </html>

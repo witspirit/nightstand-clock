@@ -1,11 +1,12 @@
 /* Exercise the actual production page; uses the same external Playwright setup as other checks. */
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path');
+const tmp = require('os').tmpdir();
 const origin = 'http://127.0.0.1:8005', root = process.cwd();
 const key = 'nightstand-brightness-v1';
 const server = http.createServer((req, res) => {
     let file = path.join(root, new URL(req.url, origin).pathname);
-    if (file.endsWith('/')) file += 'index.html';
+    if (file.endsWith(path.sep)) file += 'index.html';
     fs.readFile(file, (error, body) => {
         if (error) { res.writeHead(404); res.end(); return; }
         res.setHeader('Content-Type', ({html:'text/html', css:'text/css', js:'text/javascript', jpg:'image/jpeg'})[file.split('.').pop()] || 'text/plain');
@@ -23,6 +24,13 @@ const server = http.createServer((req, res) => {
     async function opacity(id) { return Number(await page.locator(id).evaluate(el => getComputedStyle(el).opacity)); }
     async function slide(id, value) {
         await page.locator(id).evaluate((el, value) => { el.value = value; el.dispatchEvent(new Event('input', {bubbles:true})); }, String(value));
+    }
+    async function selectBackground(name, target = page) {
+        await target.locator('#background-mode [data-background="' + name + '"]').tap();
+        const pressed = target.locator('#background-mode [aria-pressed="true"]');
+        assert.equal(await pressed.count(), 1);
+        assert.equal(await pressed.getAttribute('data-background'), name);
+        assert.equal(await target.locator('#earth-brightness').isVisible(), name === 'earth');
     }
     async function selectProfile(name, target = page) {
         await target.locator('#brightness-mode [data-profile="' + name + '"]').tap();
@@ -77,13 +85,13 @@ const server = http.createServer((req, res) => {
         await page.setViewportSize({width:768,height:1024});
         const bounds = await page.locator('#brightness-panel').boundingBox();
         assert(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= 768 && bounds.y + bounds.height <= 1024);
-        await page.screenshot({path:'/tmp/brightness-panel-portrait.png'});
+        await page.screenshot({path:path.join(tmp,'brightness-panel-portrait.png')});
         await page.keyboard.press('Escape');
         assert(await page.locator('#brightness-panel').isHidden());
-        await page.screenshot({path:'/tmp/brightness-hidden-portrait.png'});
+        await page.screenshot({path:path.join(tmp,'brightness-hidden-portrait.png')});
         await page.setViewportSize({width:1024,height:768});
         await page.locator('#brightness-toggle').tap();
-        await page.screenshot({path:'/tmp/brightness-panel-landscape.png'});
+        await page.screenshot({path:path.join(tmp,'brightness-panel-landscape.png')});
         await selectProfile('auto');
         // Hidden and repeated resume events must not duplicate timers or miss morning switching.
         await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
@@ -99,16 +107,67 @@ const server = http.createServer((req, res) => {
         await page.clock.resume();
         await page.waitForFunction(previous => getComputedStyle(document.getElementById('second-hand')).transform !== previous, hand);
         for (const resource of ['style.css','script.js','earth.js','earth-math.js','brightness.js']) {
-            assert(requests.some(url => url.endsWith('/' + resource + '?v=brightness-2')));
+            assert(requests.some(url => url.endsWith('/' + resource + '?v=backgrounds-1')));
         }
+        // Changing the background leaves the dial and both profiles intact.
+        const dialTick = await page.locator('.tick').first().elementHandle();
+        const previous = await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
+        await selectBackground('gradient');
+        assert(await page.locator('#earth-backdrop').isHidden());
+        assert(await dialTick.evaluate(el => el.isConnected));
+        assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)), key),
+            {...previous, background:'gradient'});
+        const waitForColor = color => page.waitForFunction(expected =>
+            getComputedStyle(document.body).backgroundColor === expected, color);
+        await waitForColor('rgb(135, 206, 235)'); // 08:00 local
+        await page.screenshot({path:path.join(tmp,'brightness-gradient.png')});
+        await page.clock.setSystemTime(new Date('2026-11-08T11:00:00Z'));
+        await page.clock.runFor(1100);
+        await waitForColor('rgb(100, 180, 255)'); // Noon
+        await selectProfile('night');
+        assert.equal(await opacity('#clock-container'), 0);
+        const imageCount = () => requests.filter(url => url.includes('/assets/earth/')).length;
+        const beforeReload = imageCount();
+        await page.reload();
+        assert(await page.locator('#brightness-panel').isHidden());
+        assert.equal(await page.locator('#background-mode [aria-pressed="true"]').getAttribute('data-background'), 'gradient');
+        assert.equal(await opacity('#clock-container'), 0);
+        await waitForColor('rgb(100, 180, 255)');
+        assert.equal(imageCount(), beforeReload);
+        await page.locator('#brightness-toggle').tap();
+        await selectProfile('auto');
+        await selectBackground('earth');
+        await page.locator('#earth-surface').waitFor({state:'visible'});
+        assert.equal(await opacity('#clock-container'), .62);
+        assert.equal(await opacity('#earth-backdrop'), .55);
+        await waitForColor('rgb(0, 0, 0)');
         // Corrupt and hostile saved values must never leave a broken or over-range UI.
-        for (const saved of ['{broken', 'null', JSON.stringify({mode:'invalid', day:{clock:null, earth:'white'}}), JSON.stringify({mode:'night',night:{clock:-20,earth:500}}), JSON.stringify({mode:'day',day:{clock:100,earth:40}})]) {
+        for (const saved of ['{broken', 'null', JSON.stringify({background:'unknown',mode:'invalid', day:{clock:null, earth:'white'}}), JSON.stringify({mode:'night',night:{clock:-20,earth:500}}), JSON.stringify({mode:'day',day:{clock:100,earth:40}})]) {
             await page.evaluate(({key,saved}) => localStorage.setItem(key,saved), {key,saved});
             await page.reload();
+            assert.equal(await page.locator('body').getAttribute('data-background'), 'earth');
             const expected = saved.includes('500') ? [0,1] : saved.includes('day":{"clock":100') ? [1,.4] : [1,1];
             assert.equal(await opacity('#clock-container'), expected[0]);
             assert.equal(await opacity('#earth-backdrop'), expected[1]);
         }
+        // Switch away while the second map is still loading. Its late response
+        // must not restore Earth over Gradient or break a later switch back.
+        const loading = await context.newPage();
+        loading.on('pageerror', error => errors.push(error.message));
+        let pendingRoute;
+        const nightMap = '**/assets/earth/night.jpg';
+        await loading.route(nightMap, route => { pendingRoute = route; }, {times:1});
+        const nightPending = loading.waitForRequest(nightMap);
+        await loading.goto(origin + '/src/', {waitUntil:'domcontentloaded'});
+        await nightPending;
+        await loading.locator('#brightness-toggle').tap();
+        await selectBackground('gradient', loading);
+        await pendingRoute.continue();
+        await loading.waitForLoadState('networkidle');
+        assert(await loading.locator('#earth-backdrop').isHidden());
+        await selectBackground('earth', loading);
+        await loading.locator('#earth-surface').waitFor({state:'visible'});
+        await loading.close();
         // Old Safari private mode can allow reads and reject writes; also test blocked reads.
         for (const readsBlocked of [false,true]) {
             const blocked = await context.newPage();
@@ -119,6 +178,8 @@ const server = http.createServer((req, res) => {
             }, readsBlocked);
             await blocked.goto(origin + '/src/');
             await blocked.locator('#brightness-toggle').tap();
+            await selectBackground('gradient', blocked);
+            assert(await blocked.locator('#earth-backdrop').isHidden());
             await selectProfile('night', blocked);
             await blocked.locator('#clock-brightness').evaluate(el => { el.value = '7'; el.dispatchEvent(new Event('change')); });
             assert.equal(await blocked.locator('#clock-container').evaluate(el => Number(el.style.opacity)), .07);
@@ -126,7 +187,7 @@ const server = http.createServer((req, res) => {
             await blocked.close();
         }
         assert.deepEqual(errors, []);
-        fs.writeFileSync('/tmp/brightness-results.json',JSON.stringify({browser:browser.version(),checks:'profiles, schedule boundaries, resume, opacity independence, persistence, corrupt/blocked storage, touch toggle, hidden target, layout, metadata, animation, versioned assets',errors},null,2)+'\n');
-        console.log('PASS production brightness controls; screenshots and results under /tmp/brightness-*');
+        fs.writeFileSync(path.join(tmp,'brightness-results.json'),JSON.stringify({browser:browser.version(),checks:'background switching, time palette, profiles, schedule boundaries, resume, opacity independence, persistence, corrupt/blocked storage, touch toggle, hidden target, layout, metadata, animation, versioned assets',errors},null,2)+'\n');
+        console.log('PASS production brightness controls; screenshots and results under', tmp);
     } finally { await browser.close(); server.close(); }
 })().catch(error => { console.error(error); server.close(); process.exitCode = 1; });

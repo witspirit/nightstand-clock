@@ -1,6 +1,6 @@
 # Earth production candidate — TASK-3
 
-The normal clock page now uses the selected Brasschaat-centered day/night Earth. It is the visually approved implementation on **earth-view**. TASK-3 is complete; actual iPad sustained-use acceptance remains in TASK-2.4 before mainline. The user approved proceeding beyond isolated exploration; TASK-2.4 stays open for actual iPad evidence.
+The user chose the Brasschaat-centered day/night Earth in TASK-3 and reported being happy with it after extended use. TASK-6 keeps Earth as the default and restores the original Gradient as a saved alternative. TASK-2.4 tracks the remaining iPad checks for both backgrounds.
 
 ## Review the candidate
 
@@ -10,7 +10,7 @@ Serve the repository root:
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open **http://127.0.0.1:8000/src/**. This is the normal clock page with animated hands and actual date/time. There are no experiment controls, debug status lines or location permission prompts. The background is fixed black; the Earth supplies the changing day/night appearance. Diameter remains 90% of the smaller viewport dimension, opacity 40%, north up, centered on approximate Brasschaat town coordinates. This preserves the selected settings while making the removal of the earlier time palette reviewable.
+Open **http://127.0.0.1:8000/src/**. This is the normal clock page with animated hands and actual date/time. There are no experiment controls, debug status lines or location permission prompts. In Earth mode the globe sits on black, north up, centered on Brasschaat. Its diameter is 90% of the smaller viewport dimension. Default opacity is 100% by day and 40% at night. Tap the top-right corner to switch to Gradient or change the [clock settings](brightness.md).
 
 The [earlier comparison](../test/earth/solar.html) retains deterministic UTC presets and off/day-still/palette comparisons. Production does not depend on `test/`; its assets and code are all under `src/`. [Credits and exact imagery provenance](../src/assets/earth/ATTRIBUTION.md) accompany that bundle. Solar geometry and artistic twilight limitations are described in [the experiment report](../test/earth/SOLAR.md).
 
@@ -18,7 +18,7 @@ The [earlier comparison](../test/earth/solar.html) retains deterministic UTC pre
 
 The Earth renderer is independent of the clock's CSS hand animation. Its two local images load once. It allocates day/night/output ImageData and a depth table during preparation, then reuses them for a single 512² blend every 60 seconds after the preceding draw. There is no continuous Earth drawing, image frame sequence, polling or live weather request. Hidden/page-hide pauses pending work; resume calculates the current instant and restores one update timer. Unsupported Canvas/solar math, loading failure/timeout or a draw error selects the local daytime still; if that cannot load, the clock remains on black. Successful normal operation does not reload images on resume.
 
-The existing clock initializer receives constant black color stops only for the normal production page. Its test API and palette editor keep the original palette, and hand animation/maintenance behavior is preserved.
+The clock uses its original local-time palette. CSS keeps the background black in Earth mode. Gradient suspends the Earth renderer, including on page resume. Selecting Earth again restores the current illumination or still fallback without restarting the hands.
 
 ## Evidence
 
@@ -41,17 +41,17 @@ node --check src/script.js
 node test/check-production-earth.cjs
 ```
 
-Set `PLAYWRIGHT_MODULE` and `BROWSER_EXECUTABLE` when the tools are installed outside this repository. The runner serves localhost port 8003, stores raw results and screenshots under `/tmp/`, simulates one day, and runs two 65-second actual-clock observations. The exhaustive simulated-day run takes about eight minutes on the recorded desktop. Simulation proves scheduled behavior under a controlled clock; it does not establish physical memory use, graphics smoothness, thermal behavior or real-world long-duration stability.
+Set `PLAYWRIGHT_MODULE` and `BROWSER_EXECUTABLE` when the tools are installed outside this repository. The runner serves localhost port 8003, stores raw results and screenshots in the system temporary directory, simulates one day, and runs two 65-second actual-clock observations. The exhaustive simulated-day run takes about eight minutes on the recorded desktop. Simulation proves scheduled behavior under a controlled clock; it does not establish physical memory use, graphics smoothness, thermal behavior or real-world long-duration stability.
 
 ## Acceptance before mainline
 
-1. Review the black-background candidate in portrait/landscape, including daytime and near-dark room conditions. Confirm the globe prominence, time/date readability and the night-light appearance; adjust the selected opacity if the black surround changes that preference.
-2. On the actual iPad, confirm the normal page works in its installed Safari and compare hands with Earth enabled versus the plain-clock fallback. Observe several minute redraws and minute rollovers. A periodic hitch deserves attention even if first load is slow or fast.
+1. Review Earth and Gradient in portrait/landscape, including daytime and near-dark room conditions. Confirm the globe prominence, time/date readability and the night-light appearance; adjust the selected opacity if the black surround changes that preference.
+2. On the actual iPad, confirm the normal page works in its installed Safari and compare hands with Earth and Gradient. Observe several minute redraws and minute rollovers. A periodic hitch deserves attention even if first load is slow or fast.
 3. Check background/resume, orientation and unavailable-image behavior. Use the existing TASK-2.4 device context/checklist; startup timings are optional supporting context, not the primary acceptance threshold.
 4. Run at least the 30-minute focused check already tracked in TASK-2.4, then leave the candidate running overnight and ideally for several days. Record reloads/crashes, increasing slowdown, clock drift, repeated requests or loss of the Earth/clock. An accelerated day cannot replace this trial. A modest fixed allocation is acceptable; growing retained state or browser reloads need investigation.
 5. Record the user's acceptance and device observations, resolve material issues, then merge the reviewed feature branch into mainline. Deployment remains a separate explicit action using the complete `src/` bundle. No merge or deployment was performed by TASK-3.
 
-Geolocation, HTTPS changes, live clouds/weather, selectable product backgrounds and a larger image-resolution experiment are outside this integration. The current images are 512², scaled to about 691 CSS pixels at the initial iPad dimensions; future detail changes should be judged on visible benefit and redraw smoothness rather than startup-byte targets.
+Geolocation, HTTPS changes, live clouds/weather and a larger image-resolution experiment are outside this integration. The current images are 512², scaled to about 691 CSS pixels at the initial iPad dimensions; future detail changes should be judged on visible benefit and redraw smoothness rather than startup-byte targets.
 
 ## Cached-resource upgrade correction — 2026-11-04
 

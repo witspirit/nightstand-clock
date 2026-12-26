@@ -1,4 +1,4 @@
-/* Production brightness calibration. ES5; no CSS filters or Earth redraws. */
+/* Production clock settings. ES5; no CSS filters or Earth redraws. */
 (function () {
     'use strict';
     var clock = document.getElementById('clock-container');
@@ -7,14 +7,16 @@
     if (!clock || !earth || !panel) return;
 
     var key = 'nightstand-brightness-v1';
-    var settings = { mode: 'auto', day: { clock: 100, earth: 100 }, night: { clock: 12, earth: 40 } };
+    var settings = { background: 'earth', mode: 'auto', day: { clock: 100, earth: 100 }, night: { clock: 12, earth: 40 } };
     var toggle = document.getElementById('brightness-toggle');
+    var backgroundButtons = document.getElementById('background-mode').querySelectorAll('button');
     var modeButtons = document.getElementById('brightness-mode').querySelectorAll('button');
     var clockInput = document.getElementById('clock-brightness');
     var earthInput = document.getElementById('earth-brightness');
     var storageNote = document.getElementById('brightness-storage');
     var timer = null, suspended = !!document.hidden, applied = '';
 
+    function validBackground(value) { return value === 'earth' || value === 'gradient'; }
     function validMode(value) { return value === 'auto' || value === 'day' || value === 'night'; }
     function intensity(value, fallback) {
         return typeof value === 'number' && isFinite(value) ? Math.max(0, Math.min(100, Math.round(value))) : fallback;
@@ -25,6 +27,7 @@
     try {
         var saved = JSON.parse(window.localStorage.getItem(key));
         if (saved && typeof saved === 'object') {
+            if (validBackground(saved.background)) settings.background = saved.background;
             if (validMode(saved.mode)) settings.mode = saved.mode;
             var names = ['day', 'night'];
             for (var i = 0; i < names.length; i++) {
@@ -48,6 +51,16 @@
         var hour = new Date().getHours();
         return hour >= 8 && hour < 20 ? 'day' : 'night';
     }
+    function markSelected(buttons, attribute, value) {
+        for (var i = 0; i < buttons.length; i++) {
+            var selected = buttons[i].getAttribute(attribute) === value;
+            buttons[i].setAttribute('aria-pressed', selected ? 'true' : 'false');
+        }
+    }
+    function applyBackground() {
+        document.body.setAttribute('data-background', settings.background);
+        markSelected(backgroundButtons, 'data-background', settings.background);
+    }
     function apply() {
         var name = activeProfile(), profile = settings[name];
         var signature = name + ':' + profile.clock + ':' + profile.earth;
@@ -56,10 +69,7 @@
             earth.style.opacity = profile.earth / 100;
             applied = signature;
         }
-        for (var i = 0; i < modeButtons.length; i++) {
-            var selected = modeButtons[i].getAttribute('data-profile') === settings.mode;
-            modeButtons[i].setAttribute('aria-pressed', selected ? 'true' : 'false');
-        }
+        markSelected(modeButtons, 'data-profile', settings.mode);
         clockInput.value = profile.clock;
         earthInput.value = profile.earth;
         document.getElementById('clock-brightness-value').textContent = profile.clock + '%';
@@ -75,7 +85,7 @@
     function show(open) {
         panel.hidden = !open;
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        toggle.setAttribute('aria-label', open ? 'Hide brightness controls' : 'Show brightness controls');
+        toggle.setAttribute('aria-label', open ? 'Hide clock settings' : 'Show clock settings');
         if (open) apply();
     }
     toggle.addEventListener('click', function () { show(panel.hidden); });
@@ -83,6 +93,16 @@
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' || e.keyCode === 27) { show(false); toggle.focus(); }
     });
+    for (var b = 0; b < backgroundButtons.length; b++) {
+        backgroundButtons[b].addEventListener('click', function () {
+            var next = this.getAttribute('data-background');
+            if (!validBackground(next) || next === settings.background) return;
+            settings.background = next;
+            applyBackground();
+            document.dispatchEvent(new Event('backgroundchange'));
+            save();
+        });
+    }
     for (var buttonIndex = 0; buttonIndex < modeButtons.length; buttonIndex++) {
         modeButtons[buttonIndex].addEventListener('click', function () {
             var nextMode = this.getAttribute('data-profile');
@@ -102,5 +122,5 @@
     document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else resume(); });
     window.addEventListener('pagehide', pause);
     window.addEventListener('pageshow', resume);
-    apply(); schedule();
+    applyBackground(); apply(); schedule();
 }());

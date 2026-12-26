@@ -1,8 +1,17 @@
-# Brightness controls
+# Clock settings
 
-The production `src/index.html` page includes brightness calibration for use in the iPad Home Screen app. Tap the invisible **64 × 64 pixel target in the top-right corner** to show or hide the panel. The panel also has a Hide button; Escape closes it on a keyboard. It starts closed after every launch. The closed target has no icon, border, background or tap highlight, including when both intensity settings are zero.
+The production `src/index.html` page includes background and brightness controls for use in the iPad Home Screen app. Tap the invisible **64 × 64 pixel target in the top-right corner** to show or hide the panel. The panel also has a Hide button; Escape closes it on a keyboard. It starts closed after every launch. The closed target has no icon, border, background or tap highlight, including when both intensity settings are zero.
 
-Clock and Earth sliders independently control their layer opacity from 0–100%. Zero hides that layer; Earth 40% matches the preceding production appearance, and Clock 100% matches the original dial/hands. Percentages describe opacity, not measured luminance or the iPad hardware brightness setting. Dim hands can reveal the underlying Earth, so evaluate the two settings together. The black surround remains black. Controls have their own dark styling so they stay usable even with both layers hidden.
+## Background
+
+Choose **Earth** or **Gradient**. The choice applies immediately and stays the same across Day and Night. Earth is the default, including for devices with saved brightness settings from earlier versions. An unknown background also falls back to Earth without discarding valid brightness settings.
+
+- **Earth** shows the Brasschaat globe against black, with sunlight calculated from the current date and time.
+- **Gradient** uses the original colors for the local time of day. The Clock slider still applies. The Earth slider is hidden and keeps its saved values for the next time you select Earth.
+
+## Brightness
+
+Clock and Earth sliders independently control their layer opacity from 0–100%. Zero hides that layer; Earth 40% matches the preceding production appearance, and Clock 100% matches the original dial/hands. Percentages describe opacity, not measured luminance or the iPad hardware brightness setting. Dim hands can reveal the underlying Earth, so evaluate the two settings together. Controls have their own dark styling so they stay usable even with both layers hidden.
 
 ## Profiles
 
@@ -19,21 +28,23 @@ Settings belong to the browser/Home Screen app and website origin, rather than a
 
 ## iPad trial and deployment
 
-Upload the **entire `src/` tree**, including the new `brightness.js`. The HTML retains `apple-mobile-web-app-capable=yes` and the `black` status bar style. Shared asset URLs now use `brightness-2`; serve HTML with revalidation so a normal reload discovers them. See [hosting](hosting.md). These changes do not themselves upload the bundle or replace the deployed website.
+Upload the **entire `src/` tree**, including the new `brightness.js`. The HTML retains `apple-mobile-web-app-capable=yes` and the `black` status bar style. Shared asset URLs now use `backgrounds-1`; serve HTML with revalidation so a normal reload discovers them. See [hosting](hosting.md). These changes do not themselves upload the bundle or replace the deployed website.
 
 1. Open the updated production URL from the iPad Home Screen to use standalone mode. If creating the shortcut, use Safari's Add to Home Screen. Confirm the browser chrome is absent and the status bar is black on the actual iPad.
 2. Disable the accessibility dimming filter and set hardware brightness low. Tap the top-right corner, select Night, and tune Clock first. Adjust Earth separately; hide the panel between comparisons.
-3. Repeat for Day. Select Auto when finished, then relaunch and confirm settings persist and controls stay hidden.
+3. Repeat for Day. Switch to Gradient and check readability. Select Auto, then relaunch and confirm Gradient persists and controls stay hidden. Switch back to Earth and verify the saved intensities.
 4. Review portrait and landscape, resume after backgrounding, and clock-hand smoothness across an Earth minute redraw. Compare both day and night imagery during actual use. Repeat an overnight trial after selecting comfortable values.
 
 Desktop checks cannot establish physical brightness comfort, old-Safari compatibility, status bar behavior or sustained iPad performance. Actual-device acceptance remains with TASK-2.4.
 
 ## Desktop verification
 
+On 2026-12-26, Chrome 159 passed the settings and cache checks. The settings check covers touch switching, morning and noon palette colors, reload without Earth image requests in Gradient, saved profiles, and storage errors. Both backgrounds and the portrait and landscape panel layouts were inspected.
+
 On 2026-11-08, the production brightness browser check passed in Chromium 156.0.8078.4. It covers touch opening/closing (including with both layers at zero), independent intensity, profile persistence, local 08:00/20:00 boundaries, resume, malformed and blocked storage, black background, standalone metadata, real CSS hand movement and versioned resource URLs. Portrait and landscape captures were inspected. The existing browser cache/layout regression also passed in three viewport sizes.
 
 The full production Earth regression also passed: four illumination instants in both orientations, a simulated day of minute redraws with reused buffers and image requests, hide/resume cycles, renderer/image fallbacks, and two actual 65-second observations across clock/Earth updates. Results are in `/tmp/production-earth-results.json` for this run. No production rendering changes were needed; the brightness runner's animation assertion was corrected to observe real CSS animation time separately from simulated JavaScript time.
 
-Run `node test/check-brightness.cjs` with Playwright available. As with the other browser runners, `PLAYWRIGHT_MODULE` and `BROWSER_EXECUTABLE` can point to an existing external installation. Results and captures are written to `/tmp/brightness-*`. These desktop checks do not replace the iPad trial above.
+Run `node test/check-brightness.cjs` with Playwright available. As with the other browser runners, `PLAYWRIGHT_MODULE` and `BROWSER_EXECUTABLE` can point to an existing external installation. Results and captures are written to the system temporary directory with the prefix `brightness-`. These desktop checks do not replace the iPad trial above.
 
 On 2026-11-08, the first actual iPad 2 trial reported working controls, a dropdown display issue, and suitable Day clock/Earth settings of 100% each. Nighttime assessment is still pending. After replacing the selector with buttons, the focused brightness and cache/layout browser checks passed again; portrait and landscape captures were inspected. The full Earth regression above belongs to the preceding release; its illumination expectations now follow the active profile defaults.

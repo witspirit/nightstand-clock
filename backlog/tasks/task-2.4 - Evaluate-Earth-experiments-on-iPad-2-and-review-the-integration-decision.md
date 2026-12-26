@@ -1,10 +1,10 @@
 ---
 id: TASK-2.4
-title: Evaluate Earth experiments on iPad 2 and review the integration decision
+title: Verify Earth and Gradient on the nightstand iPad 2
 status: To Do
 assignee: []
 created_date: '2026-11-01T19:46:00Z'
-updated_date: '2026-11-08T12:14:00Z'
+updated_date: '2026-12-26 17:14'
 labels:
   - earth-backdrop
 dependencies:
@@ -17,6 +17,10 @@ references:
   - test/index.html
   - docs/earth-backdrop-feasibility.md
   - TASK-2.5
+  - TASK-6
+  - docs/brightness.md
+  - docs/earth-integration.md
+  - TASK-3
 documentation:
   - docs/earth-backdrop-feasibility.md
 parent_task_id: TASK-2
@@ -27,22 +31,23 @@ ordinal: 6000
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-Desktop appearance and nominal browser support cannot establish suitability for an old nightstand iPad. Compare the experiments on the actual target browser and let the user decide whether any result deserves integration. If no variant is satisfactory, retaining the existing background is a successful decision. This task authorizes evaluation and review, not integration or deployment.
+The user chose the stationary Brasschaat Earth, approved integration in TASK-3 and requested both backgrounds in TASK-6. Check the combined clock in daily use on the target iPad. Desktop tests cannot establish low-light comfort, old Safari behavior or sustained device stability.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Record reproducible on-device comparisons of the clock-only baseline, still Earth, and viable animated variants, including device/browser version, chosen settings, load time, clock-hand smoothness, control responsiveness, and stability during a timed run of at least 30 minutes.
-- [ ] #2 Review portrait and landscape layouts, low-brightness nighttime readability, and behavior after backgrounding and resuming the browser; report failures and limitations.
-- [ ] #3 Provide a concise comparison with recommended variant and settings, measured results where available, subjective observations clearly labeled, and unresolved risks. If the iPad is unavailable, device acceptance stays pending rather than being inferred from desktop tests.
-- [ ] #4 Present the results for the user's explicit proceed/revise/stop decision and record their response when received; passing technical checks alone does not approve integration.
-- [ ] #5 Only after explicit user approval, create a separate integration task referencing the chosen experiment, its settings, fallback behavior, and validation requirements. Without approval, src/ and deployment remain unchanged.
+- [ ] #1 Record the device, OS/browser, settings and a timed run of at least 30 minutes. Compare the integrated Earth and Gradient views for loading, clock-hand smoothness across minute updates, control responsiveness and stability.
+- [ ] #2 Check both orientations, low-light readability, hide/resume, and whether background and brightness choices survive a Home Screen relaunch.
+- [ ] #3 Record overnight or longer observations, issues and any remaining limits, distinguishing subjective feedback from measurements. Keep unverified device results pending.
+- [x] #4 Record the integration decision and link the selected experiment, production implementation and follow-up for background selection.
 <!-- AC:END -->
 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-11-08 first integrated brightness trial reported by user on actual iPad 2: controls seem to work, but profile dropdown does not visibly show its selected profile. Day clock and Earth can both be set to 100 percent. Night brightness still awaits actual nighttime evaluation. TASK-5 addresses the selector display and Day defaults. Device/browser version, timed stability and remaining acceptance checks are not established by this report.
+
+2026-12-26: User reports running earth-view for a while and being happy with it. TASK-3 already delivered the chosen experiment. Focus remaining device checks on the integrated clock with both backgrounds (TASK-6). No specific OS, duration or measurements were reported.
 <!-- SECTION:NOTES:END -->
 
 ## Comments

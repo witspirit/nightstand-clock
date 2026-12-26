@@ -194,6 +194,13 @@ html, body {
 }
 
 /* Fixed geography; sunlight alone changes. Clock remains in the foreground. */
+body[data-background="earth"] {
+    background-color: #000;
+    transition: none;
+}
+body[data-background="gradient"] #earth-controls {
+    display: none;
+}
 #earth-backdrop {
     display: none;
     position: absolute;
@@ -281,18 +288,24 @@ html, body {
 #brightness-panel label span {
     float: right;
 }
-#brightness-mode {
+.setting-options {
     width: 100%;
     clear: both;
     padding-top: 12px;
     white-space: nowrap;
 }
-#brightness-mode button {
+.setting-options div {
+    margin-bottom: 4px;
+}
+#brightness-panel .setting-options button {
     -webkit-appearance: none;
     width: 31%;
     padding: 4px;
 }
-#brightness-mode button[aria-pressed="true"] {
+#brightness-panel #background-mode button {
+    width: 48%;
+}
+#brightness-panel .setting-options button[aria-pressed="true"] {
     color: #bbb;
     background: #333;
     border-color: #999;

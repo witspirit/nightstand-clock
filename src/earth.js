@@ -8,7 +8,7 @@
         if (!globe) return;
         var image = document.getElementById('earth-still'), canvas = document.getElementById('earth-surface');
         var context, day, night, output, depths, timer = null, pending = null, timeout = null;
-        var suspended = !!document.hidden, ready = false, active = 'solar';
+        var suspended = true, ready = false, active = 'solar';
         function stop() { clearTimeout(timer); timer = null; }
         function cancel() {
             clearTimeout(timeout); timeout = null;
@@ -83,13 +83,20 @@
         }
         function pause() { suspended = true; stop(); cancel(); if (!ready) day = night = null; }
         function resume() {
-            suspended = !!document.hidden;
-            if (suspended) return;
-            if (!ready) load(); else if (active === 'solar') draw();
+            if (document.hidden || document.body.getAttribute('data-background') !== 'earth') return;
+            suspended = false;
+            if (!ready) load();
+            else if (active === 'solar') draw();
+            else globe.style.display = 'block';
         }
+        document.addEventListener('backgroundchange', function () {
+            pause();
+            globe.style.display = 'none';
+            resume();
+        });
         document.addEventListener('visibilitychange', function () { if (document.hidden) pause(); else resume(); });
         window.addEventListener('pagehide', pause);
         window.addEventListener('pageshow', function (e) { if (e.persisted || suspended) resume(); });
-        load();
+        resume();
     });
 }());
