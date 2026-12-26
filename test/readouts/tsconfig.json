@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "lib": ["ES5", "DOM"],
+    "types": [],
+    "isolatedModules": true
+  },
+  "files": ["readouts.ts"]
+}
