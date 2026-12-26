@@ -28,7 +28,7 @@ Settings belong to the browser/Home Screen app and website origin, rather than a
 
 ## iPad trial and deployment
 
-Upload the **entire `src/` tree**, including the new `brightness.js`. The HTML retains `apple-mobile-web-app-capable=yes` and the `black` status bar style. Shared asset URLs now use `backgrounds-1`; serve HTML with revalidation so a normal reload discovers them. See [hosting](hosting.md). These changes do not themselves upload the bundle or replace the deployed website.
+Upload the **entire `src/` tree**, including the new `brightness.js`. The HTML retains `apple-mobile-web-app-capable=yes` and the `black` status bar style. Serve HTML with revalidation so a normal reload discovers the versioned clock assets. See [hosting](hosting.md). These changes do not themselves upload the bundle or replace the deployed website.
 
 1. Open the updated production URL from the iPad Home Screen to use standalone mode. If creating the shortcut, use Safari's Add to Home Screen. Confirm the browser chrome is absent and the status bar is black on the actual iPad.
 2. Disable the accessibility dimming filter and set hardware brightness low. Tap the top-right corner, select Night, and tune Clock first. Adjust Earth separately; hide the panel between comparisons.

@@ -262,10 +262,7 @@
             <div id="clock-container">
                 <div id="clock-face">
                     <div id="ticks"></div>
-                    <div id="digital-container">
-                        <div id="digital-time">--:--</div>
-                        <div id="digital-date">--</div>
-                    </div>
+                    <div id="digital-container"></div>
                     <div id="hour-hand" class="hand"></div>
                     <div id="minute-hand" class="hand"></div>
                     <div id="second-hand" class="hand"></div>
@@ -299,6 +296,7 @@
 
     <!-- Set test mode so script.js doesn't auto-init -->
     <script>window.__TEST_MODE__ = true;</script>
+    <script src="../src/readouts.js"></script>
     <script src="../src/script.js"></script>
     <script src="test.js"></script>
 </body>

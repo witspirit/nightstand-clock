@@ -1,46 +1,57 @@
-type ReadoutProps = { element: HTMLElement };
-
 interface ClockComponent {
-    onMinute?(now: Date): void;
-    onDay?(now: Date): void;
+    element: HTMLElement;
+    onMinute?: (now: Date) => void;
+    onDay?: (now: Date) => void;
 }
 
-function twoDigits(value: number): string {
-    return value < 10 ? "0" + value : String(value);
-}
+type ReadoutOptions = { time?: boolean; date?: boolean };
 
-function DigitalTime({ element }: ReadoutProps): ClockComponent {
+const twoDigits = (value: number): string => value < 10 ? "0" + value : String(value);
+
+const DigitalTime = (): ClockComponent => {
+    const element = document.createElement("div");
+    element.id = "digital-time";
+    element.textContent = "--:--";
+
     return {
-        onMinute(now) {
+        element,
+        onMinute: now => {
             element.textContent = twoDigits(now.getHours()) + ":" + twoDigits(now.getMinutes());
         }
     };
-}
+};
 
-function DayDate({ element }: ReadoutProps): ClockComponent {
+const DayDate = (): ClockComponent => {
+    const element = document.createElement("div");
+    element.id = "digital-date";
+    element.textContent = "--";
+
     const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
     return {
-        onDay(now) {
+        element,
+        onDay: now => {
             const text = days[now.getDay()] + ", " + months[now.getMonth()] + " " + now.getDate();
             if (element.textContent !== text) element.textContent = text;
         }
     };
-}
+};
 
-function bindReadouts(container: HTMLElement) {
+const mountReadouts = (host: HTMLElement, { time = true, date = true }: ReadoutOptions = {}) => {
     const components: ClockComponent[] = [];
-    const time = container.querySelector<HTMLElement>("#digital-time");
-    const date = container.querySelector<HTMLElement>("#digital-date");
-    if (time) components.push(DigitalTime({ element: time }));
-    if (date) components.push(DayDate({ element: date }));
+    if (time) components.push(DigitalTime());
+    if (date) components.push(DayDate());
+
+    // The host belongs to this layout. A reinitialization replaces its previous children.
+    host.textContent = "";
+    components.forEach(component => host.appendChild(component.element));
 
     let lastMinute: number | undefined;
     let lastDay: number | undefined;
 
     // Compare local display values. After a clock correction or sleep, skip missed ticks.
-    return function updateReadouts(now: Date) {
+    return (now: Date): void => {
         const minute = now.getHours() * 60 + now.getMinutes();
         const day = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
         if (minute === lastMinute && day === lastDay) return;
@@ -53,4 +64,4 @@ function bindReadouts(container: HTMLElement) {
         lastMinute = minute;
         lastDay = day;
     };
-}
+};

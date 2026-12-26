@@ -1,0 +1,16 @@
+{
+  "name": "nightstand-clock",
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit && node build.mjs",
+    "check": "tsc --noEmit && node build.mjs --check",
+    "test": "npm run check && node test/check-readouts.mjs",
+    "test:regression": "npm run check && node test/check-brightness.cjs && node test/check-production-cache.cjs && node test/check-production-earth.cjs"
+  },
+  "devDependencies": {
+    "@swc/core": "1.16.32",
+    "acorn": "8.19.2",
+    "playwright": "1.66.1",
+    "typescript": "7.1.2"
+  }
+}

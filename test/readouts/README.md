@@ -1,40 +1,10 @@
 # TASK-7 · Functional clock readouts
 
-**Recommendation** — use functional TypeScript for the readouts. Keep the existing clock as the sole source of time and leave the hands on CSS animation. Verify the built page on the iPad before migrating production. This trial leaves [the deployed source tree](../../src/) unchanged.
+The isolated trial is preserved at commit `17272aa`. TASK-11 integrated the readouts into the static clock and retired the trial build and patch. See [the current component guide](../../docs/components.md) for the source, layout options and tests. The measurements below describe the original trial.
 
-## Try it
+## Why the components helped
 
-Run from `test/readouts/` with Node.js 24 and npm. The build and test dependencies stay here.
-
-```sh
-npm ci --ignore-scripts
-npm run build
-```
-
-Serve `dist/src/` as a static directory. For example, run `python -m http.server 8017 --bind 127.0.0.1 --directory dist/src` and open [both readouts](http://127.0.0.1:8017/), [time only](http://127.0.0.1:8017/time-only.html) or [date only](http://127.0.0.1:8017/date-only.html). All three load the same script. Only the HTML changes.
-
-For browser checks, set `BROWSER_EXECUTABLE` to an installed Chrome executable or run `npx playwright install chromium`. On this Windows machine, PowerShell can use `$env:BROWSER_EXECUTABLE = (Get-Command chrome).Source`.
-
-- `npm test` rebuilds and compares the controller in both versions, including an analog-only case, a dial screenshot and two ten-second observations.
-- `npm run test:regression` rebuilds and runs the existing brightness, cache and Earth checks against the trial. Allow several minutes. These checks use loopback ports 8003–8005 and write their usual evidence to the system temporary directory.
-
-## Walkthrough · omit the date
-
-In [the original controller](../../src/script.js), removing the date element alone leaves a missing DOM reference. Follow the selectors in `initNightstandClock`, the shared minute key in `performMaintenance` and the unconditional writes in `updateDigitalTime`. Updating the absent date throws inside maintenance and can skip the gradient update.
-
-With [the trial](readouts.ts), remove the element with ID `digital-date`. That is the entire layout change. At initialization, `bindReadouts` constructs only the components with matching elements. Each function receives a typed element prop and returns its clock callbacks. The controller calls the returned update function with the same local `Date` it uses for hand synchronization.
-
-- `DigitalTime.onMinute` receives the first sample and each change of local hour or minute.
-- `DayDate.onDay` receives the first sample and each change of local year, month or day. It skips a write when the formatted label is identical.
-- A jump or restart displays the current values on the next sample. There is no replay of missed minutes. The binding holds two numeric keys and adds no timers, listeners or animation loops.
-
-The selectors still couple the markup and the binding. An accidental ID typo looks like an intentionally omitted readout, so keep a full-layout test. There is no general component framework or support for changing the set of mounted elements after startup.
-
-## Build and compatibility
-
-[The build](build.mjs) uses strict TypeScript with ES5 and DOM declarations, SWC for ES5 output, and Acorn to reject newer syntax in the assembled classic script. Targeting iOS 9.3 alone initially retained object method shorthand. The stricter syntax check caught it. The generated readouts use ordinary local Date getters, strings, arrays, element queries and textContent. They require no framework, module loader or polyfills. The DOM declarations do not establish browser API support.
-
-[The integration patch](clock.patch) replaces just the old readout logic in the build copy. This isolates the comparison but adds maintenance when the production controller changes. For production, integrate the binding directly, drop the patch and its diff dependency, and give the shipped bundle its own cache revision. The trial uses a separate URL path and preserves the existing production asset names.
+In the previous controller, omitting the date required tracing the DOM selectors, a shared minute key and unconditional writes to both elements. A missing date could interrupt gradient updates. The trial bound only the elements present and ran minute and day callbacks independently. The integrated version goes one step further by giving each component ownership of its element.
 
 ## Desktop evidence · 26 December 2026
 

@@ -8,7 +8,7 @@ const root=process.cwd(),origin='http://127.0.0.1:8004';
 const html=fs.readFileSync('src/index.html','utf8');
 // Model the preceding release: same bare URLs, no Earth CSS, ordinary palette initializer.
 const oldCSS=fs.readFileSync('src/style.css','utf8').split('/* Fixed geography;')[0];
-// The clock script matches main again. Earth mode gets its black surround from CSS.
+// Earth mode gets its black surround from CSS.
 assert(!oldCSS.includes('#earth-backdrop'));
 let phase='seed', requests=[];
 const server=http.createServer((req,res)=>{
@@ -41,7 +41,7 @@ const server=http.createServer((req,res)=>{
    assert(Math.abs(d.globe.x+d.globe.width/2-d.dial.x-d.dial.width/2)<.1);assert(Math.abs(d.globe.y+d.globe.height/2-d.dial.y-d.dial.height/2)<.1);
    assert(d.dial.y>=0 && d.dial.y+d.dial.height<=height+.1);results.checks.push({width,height,...d});await p.screenshot({path:`${tmp}/production-cache-after-${width}.jpg`});
   }
-  for(const name of ['style.css','script.js','earth-math.js','earth.js'])assert(requests.some(r=>r.phase==='fixed'&&r.url.startsWith('/src/'+name+'?v=')),name+' must use a fresh versioned URL');
+  for(const name of ['style.css','readouts.js','script.js','earth-math.js','earth.js'])assert(requests.some(r=>r.phase==='fixed'&&r.url.startsWith('/src/'+name+'?v=')),name+' must use a fresh versioned URL');
   await p.clock.runFor(120000);assert.equal(await p.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(0, 0, 0)');assert.deepEqual(errors,[]);
   results.requests=requests;results.errors=errors;fs.writeFileSync(path.join(tmp,'production-cache-results.json'),JSON.stringify(results,null,2)+'\n');console.log('PASS: reproduced cached-asset mismatch; ordinary reload loads corrected resources and centers Earth/clock on black in 3 viewports.');
  }finally{await browser.close();server.close();}

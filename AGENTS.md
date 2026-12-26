@@ -28,3 +28,10 @@ Do not edit Backlog task, draft, document, decision, or milestone markdown files
 
 This project uses Groma. Before you scan, inspect, or curate architecture, or change files for a Backlog task, run `groma agent-instructions` and read the guide it names for that job. When it reports a first scan, ask the user whether they want you to curate the architecture. Do not edit Groma-owned architecture files directly.
 <!-- groma:end -->
+
+## Clock components
+
+- Prefer functional TypeScript components written as arrow functions. Use typed props when a component needs configuration. Keep each component's DOM creation and updates together. Let the layout choose and position components.
+- Use the existing clock sample and explicit lifecycle callbacks such as `onMinute` and `onDay`. Create elements once and update only what changed. Keep continuous hand motion in CSS.
+- Target iPad 2 Safari on iOS 9.3.5 (13G36). Keep the browser runtime small and check API availability separately from ES5 syntax.
+- Edit `components/readouts.ts` and run `npm run build` to refresh `src/readouts.js`. Include the generated script with the source change. See [the component guide](docs/components.md) for checks and cache versioning.

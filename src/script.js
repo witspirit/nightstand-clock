@@ -78,16 +78,16 @@
         var hourHand = container.querySelector('#hour-hand');
         var minuteHand = container.querySelector('#minute-hand');
         var secondHand = container.querySelector('#second-hand');
-        var digitalTime = container.querySelector('#digital-time');
-        var digitalDate = container.querySelector('#digital-date');
+        var readoutHost = container.querySelector('#digital-container');
+        // A missing readout script must not prevent the analog clock from starting.
+        var updateReadouts = readoutHost && typeof global.mountClockReadouts === 'function'
+            ? global.mountClockReadouts(readoutHost, options.readouts)
+            : null;
 
         var transformProperty = ('transform' in secondHand.style) ? 'transform' : 'webkitTransform';
         var handAnimationEnabled = options.animateHands !== false;
         var maintenanceIntervalMs = options.maintenanceIntervalMs || 1000;
         var driftJumpThresholdMs = options.driftJumpThresholdMs || 4000;
-
-        var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
         var defaultColorStops = [
             [0, [10, 10, 30]],    // Midnight
@@ -133,27 +133,11 @@
             return 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')';
         }
 
-        function updateDigitalTime(now) {
-            var h = now.getHours();
-            var m = now.getMinutes();
-
-            var hStr = h < 10 ? '0' + h : h;
-            var mStr = m < 10 ? '0' + m : m;
-
-            digitalTime.textContent = hStr + ':' + mStr;
-
-            var dayOfWeek = days[now.getDay()];
-            var date = now.getDate();
-            var month = months[now.getMonth()];
-            digitalDate.textContent = dayOfWeek + ', ' + month + ' ' + date;
-        }
-
         var isRunning = false;
         var maintenanceTimerId = null;
         var handAnimationInitialized = false;
         var lastObservedClockMs = null;
         var lastColorUpdateKey = -1;
-        var lastDigitalMinuteKey = -1;
 
         function setHandTransform(hand, angle) {
             var value = 'rotate(' + angle + 'deg)';
@@ -289,12 +273,7 @@
 
                 syncHandPositions(now, shouldForceHandResync, resyncReason);
 
-                // Update digital info only when minute changes
-                var minuteKey = (now.getDate() * 1440) + (hours * 60) + minutes;
-                if (minuteKey !== lastDigitalMinuteKey) {
-                    updateDigitalTime(now);
-                    lastDigitalMinuteKey = minuteKey;
-                }
+                if (updateReadouts) updateReadouts(now);
 
                 // Optimization: Update background color only when visible minute changes
                 var colorKey = (now.getDate() * 1440) + (hours * 60) + minutes;
