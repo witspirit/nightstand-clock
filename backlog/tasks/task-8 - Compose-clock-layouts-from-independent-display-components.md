@@ -4,9 +4,11 @@ title: Compose clock layouts from independent display components
 status: To Do
 assignee: []
 created_date: '2026-12-26 20:00'
+updated_date: '2026-12-29 16:00'
 labels:
   - clock-layouts
-dependencies: []
+dependencies:
+  - TASK-14
 references:
   - TASK-6
   - docs/description.md
