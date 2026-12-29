@@ -34,4 +34,4 @@ This project uses Groma. Before you scan, inspect, or curate architecture, or ch
 - Prefer functional TypeScript components written as arrow functions. Use typed props when a component needs configuration. Keep each component's DOM creation and updates together. Let the layout choose and position components.
 - Use the existing clock sample and explicit lifecycle callbacks such as `onMinute` and `onDay`. Create elements once and update only what changed. Keep continuous hand motion in CSS.
 - Target iPad 2 Safari on iOS 9.3.5 (13G36). Keep the browser runtime small and check API availability separately from ES5 syntax.
-- Edit `components/readouts.ts` and run `npm run build` to refresh `src/readouts.js`. Include the generated script with the source change. See [the component guide](docs/components.md) for checks and cache versioning.
+- Edit application files under `src/`, including `src/components/readouts.ts`. Run `npm run build` to recreate `dist/` before previewing. Commit source changes only. Publish only the contents of `dist/`. See [the component guide](docs/components.md) for checks and cache versioning.

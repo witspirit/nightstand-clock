@@ -2,17 +2,18 @@
 
 For the subsequent motion and lighting study, open [the comparison page](motion.html) and read [TASK-2.3 results and instructions](MOTION.md). The still study below retains its original presets.
 
-An isolated, statically hostable visual study. All experimental files live in `test/earth/`; the preview loads the existing `src/style.css` and `src/script.js` unchanged. No production deployment or integration is included.
+An isolated, statically hostable visual study. All experimental files live in `test/earth/`; the preview loads the clock stylesheet, readouts and controller from `dist/`. No production deployment or integration is included.
 
 ## Launch and controls
 
-From the repository root:
+After [installing dependencies](../../docs/hosting.md), run these commands from the repository root.
 
 ```sh
+npm run build
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open **http://127.0.0.1:8000/test/earth/**. Serve the repository root, not only this folder: the relative references to `../../src/` must resolve. Any ordinary static host can serve the same tree; the page needs no build, CDN, live service, or API. For an iPad on your local network, bind to the computer's LAN address (or `0.0.0.0`) and open `http://COMPUTER-LAN-IP:8000/test/earth/`. Use a separate experiment host if publishing; do not use the production `src/` sync or its delete option.
+Open **http://127.0.0.1:8000/test/earth/**. Serve the repository root locally so the relative references to `../../dist/` resolve. Rebuild after application changes. For an iPad on your local network, bind to the computer's LAN address (or `0.0.0.0`) and open `http://COMPUTER-LAN-IP:8000/test/earth/`. Use a separate experiment host if publishing; do not use the production `dist/` sync or its delete option.
 
 1. Select Earth off, full, offset/cropped, or faint upper globe. Selecting a composition restores its geometry defaults.
 2. Select night (02:00), dawn (06:00), daytime (12:00), dusk (18:00), or late evening (22:00). These use the clock's existing local-time palette, not astronomical sunrise/sunset. Fixed date: Tuesday, November 3, 2026; seconds: 30, to expose the second hand across the lower dial/text.
@@ -73,6 +74,6 @@ Carry this composition into subsequent experiments and device review, retaining 
 
 Browser-driven checks exercised all four presets, all five time choices (including 22:00), each geometry control, both iframe dimensions, fit at a 768-pixel host width, 60 generated ticks, and missing-image fallback by aborting the JPEG request. The fallback hides Earth, retains a working clock, and displays a small status message. No page JavaScript errors occurred. `node --check test/earth/experiment.js` passed. `git diff -- src/` was empty. No runtime dependencies were added.
 
-To repeat manually, run through the controls above; verify the displayed time, preview dimensions, globe position/size and opacity. In browser developer tools block `assets/blue-marble-512.jpg` and reload the standalone preview: the clock should remain visible with an image-unavailable message. With Earth off, compare the same fixed condition against the other presets, then inspect `/src/` as the real-time baseline.
+To repeat manually, run through the controls above; verify the displayed time, preview dimensions, globe position/size and opacity. In browser developer tools block `assets/blue-marble-512.jpg` and reload the standalone preview: the clock should remain visible with an image-unavailable message. With Earth off, compare the same fixed condition against the other presets, then inspect `/dist/` as the real-time baseline.
 
 TASK-2.4 still needs the actual device/OS/user agent, usable viewport/DPR, touch-select operation, low-brightness/night readability, performance/load/memory/stability/resume trials and confirmation of the preferred composition on the device. `window.earthPreviewDiagnostics()` on the standalone preview reports user agent, viewport and DPR; host diagnostics appear below the iframe. Follow the protocol in [TASK-2.1 feasibility research](../../docs/earth-backdrop-feasibility.md) for device records. This fixed-time study cannot establish hand smoothness or real-time rollover behavior; use real time in the later performance evaluation. TASK-2.3 motion/lighting and production integration remain separate work.

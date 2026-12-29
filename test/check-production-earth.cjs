@@ -1,9 +1,9 @@
-/* External Playwright/Chromium only; exercise the deployed src entry point. */
+/* External Playwright/Chromium only; exercise the built site. */
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert=require('assert'),fs=require('fs'),http=require('http'),path=require('path');
 const tmp=require('os').tmpdir();
-const root=process.cwd(),origin='http://127.0.0.1:8003';
-assert.equal(fs.readFileSync('src/earth-math.js','utf8'),fs.readFileSync('test/earth/solar-math.js','utf8'));
+const root=path.resolve('dist'),origin='http://127.0.0.1:8003';
+assert.equal(fs.readFileSync('dist/earth-math.js','utf8'),fs.readFileSync('test/earth/solar-math.js','utf8'));
 const server=http.createServer((req,res)=>{let file=path.join(root,decodeURIComponent(req.url.split('?')[0]));if(file.endsWith(path.sep))file+='index.html';fs.readFile(file,(e,b)=>{if(e){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',({'html':'text/html','css':'text/css','js':'text/javascript','jpg':'image/jpeg'})[file.split('.').pop()]||'text/plain');res.end(b);});});
 (async()=>{
  await new Promise(r=>server.listen(8003,'127.0.0.1',r));
@@ -15,7 +15,7 @@ const server=http.createServer((req,res)=>{let file=path.join(root,decodeURIComp
   CanvasRenderingContext2D.prototype.putImageData=function(...args){const t=performance.now();const result=original.apply(this,args);earthTest.draws++;earthTest.maxDrawMs=Math.max(earthTest.maxDrawMs,performance.now()-t);return result;};
   for(const [method,key] of [['getImageData','reads'],['createImageData','buffers']]){const original=CanvasRenderingContext2D.prototype[method];CanvasRenderingContext2D.prototype[method]=function(...args){earthTest[key]++;return original.apply(this,args);};}
  });p.on('request',r=>{if(r.url().includes('/assets/'))p.images.push(r.url());});p.images=[];return p;}
- async function ready(p){await p.goto(origin+'/src/');await p.waitForFunction(()=>earthTest.draws===1);}
+ async function ready(p){await p.goto(origin+'/');await p.waitForFunction(()=>earthTest.draws===1);}
  try{
   for(const preset of ['2026-03-20T05:50:00Z','2026-03-20T12:00:00Z','2026-03-20T17:50:00Z','2026-03-20T00:00:00Z']) {
    const p=await page();await p.clock.install({time:new Date(preset)});await ready(p);
@@ -51,7 +51,7 @@ const server=http.createServer((req,res)=>{let file=path.join(root,decodeURIComp
    if(mode==='math')await p.route('**/earth-math.js*',r=>r.abort());
    if(mode==='canvas')await p.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=function(){return null;};});
    if(mode==='draw')await p.addInitScript(()=>{CanvasRenderingContext2D.prototype.putImageData=function(){throw Error('simulated');};});
-   await p.goto(origin+'/src/');if(mode==='day')await p.waitForFunction(()=>getComputedStyle(document.getElementById('earth-backdrop')).display==='none');else await p.locator('#earth-still').waitFor({state:'visible'});
+   await p.goto(origin+'/');if(mode==='day')await p.waitForFunction(()=>getComputedStyle(document.getElementById('earth-backdrop')).display==='none');else await p.locator('#earth-still').waitFor({state:'visible'});
    if(mode==='canvas'){
     await p.click('#brightness-toggle');
     await p.click('button[data-background="gradient"]');
@@ -63,7 +63,7 @@ const server=http.createServer((req,res)=>{let file=path.join(root,decodeURIComp
   }
   // Clock-only and Earth real-time observations each span a minute redraw/rollover.
   for(const earth of [false,true]){
-   const p=await page();if(!earth)await p.route('**/assets/earth/*.jpg',r=>r.abort());await p.goto(origin+'/src/');if(earth)await p.waitForFunction(()=>earthTest.draws===1);
+   const p=await page();if(!earth)await p.route('**/assets/earth/*.jpg',r=>r.abort());await p.goto(origin+'/');if(earth)await p.waitForFunction(()=>earthTest.draws===1);
    const start=await p.evaluate(()=>{window.sampling=true;window.gaps=[];window.lastRAF=performance.now();function sample(t){gaps.push(t-lastRAF);lastRAF=t;if(sampling)requestAnimationFrame(sample);}requestAnimationFrame(sample);return {time:document.getElementById('digital-time').textContent,hand:getComputedStyle(document.getElementById('second-hand')).transform};});
    await p.waitForTimeout(65000);const end=await p.evaluate(()=>{sampling=false;return {time:document.getElementById('digital-time').textContent,hand:getComputedStyle(document.getElementById('second-hand')).transform,maxRAFGap:Math.max(...gaps),telemetry:earthTest};});assert.notEqual(start.time,end.time);assert.notEqual(start.hand,end.hand);if(earth)assert.equal(end.telemetry.draws,2);results.runtime.push({earth,start,end,imageRequests:p.images.length});await p.close();
   }

@@ -4,8 +4,8 @@
   "scripts": {
     "build": "tsc --noEmit && node build.mjs",
     "check": "tsc --noEmit && node build.mjs --check",
-    "test": "npm run check && node test/check-readouts.mjs",
-    "test:regression": "npm run check && node test/check-brightness.cjs && node test/check-production-cache.cjs && node test/check-production-earth.cjs"
+    "test": "npm run build && node test/check-readouts.mjs",
+    "test:regression": "npm run build && node test/check-brightness.cjs && node test/check-production-cache.cjs && node test/check-production-earth.cjs"
   },
   "devDependencies": {
     "@swc/core": "1.16.32",

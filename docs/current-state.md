@@ -1,16 +1,16 @@
 # Nightstand Clock - Current State
 
-Last updated: 2026-12-26. Based on source inspection; this is not a record of target-device validation or the currently uploaded deployment.
+Last updated: 2026-12-29. Based on source inspection; this is not a record of target-device validation or the currently uploaded deployment.
 
 ## What is implemented
 
-- A static HTML/CSS/JavaScript clock in `src/`, with no external runtime dependencies.
+- All application sources live in `src/`, including `src/components/readouts.ts`. `npm run build` recreates `dist/` as a standalone static site with no external runtime dependencies. See [hosting](hosting.md) for preview and deployment.
 - A circular analog dial with 60 generated tick marks: 12 large hour marks and smaller minute marks, without dial digits.
 - Three hands animated with linear, repeating CSS keyframes. The second, minute, and hour hands complete a rotation in 60 seconds, 60 minutes, and 12 hours respectively.
 - A digital 24-hour `HH:MM` readout and English weekday/month/day date in the lower half of the dial. CSS displays the date in uppercase. The [functional TypeScript readouts](components.md) create their own elements in the layout’s empty digital container.
 - Two backgrounds in [Clock settings](brightness.md). Earth (default) shows a stationary Brasschaat-centered globe on black. Gradient restores the original colors that change with local time. The saved background applies across all brightness profiles.
 - Local 512² NASA Blue Marble (September 2004) and Black Marble (2016) maps, identically projected north-up at approximate Brasschaat town center (51.293°N, 4.494°E). Globe diameter is 90vmin, default opacity 100% by day and 40% at night. Solar illumination varies with UTC date/time and season; twilight softness is artistic.
-- Tap the invisible top-right corner to choose a background or adjust brightness. Clock opacity applies to both backgrounds. The separate Earth slider appears only in Earth mode. Saved Day/Night profiles can be selected with explicit Auto / Day / Night buttons, or automatically at local 08:00/20:00. Initial Clock intensity is 100% by day and 12% at night; Earth defaults to 100% by day and 40% at night. Existing saved settings take precedence. The first iPad trial confirmed working controls and the 100% Day preference; nighttime evaluation remains pending. Settings apply before clock startup; the page initially uses a dim clock to avoid a bright flash. Controls and settings are included in the deployable `src/` bundle.
+- Tap the invisible top-right corner to choose a background or adjust brightness. Clock opacity applies to both backgrounds. The separate Earth slider appears only in Earth mode. Saved Day/Night profiles can be selected with explicit Auto / Day / Night buttons, or automatically at local 08:00/20:00. Initial Clock intensity is 100% by day and 12% at night; Earth defaults to 100% by day and 40% at night. Existing saved settings take precedence. The first iPad trial confirmed working controls and the 100% Day preference; nighttime evaluation remains pending. Settings apply before clock startup; the page initially uses a dim clock to avoid a bright flash. Controls and settings are included in the deployable `dist/` bundle.
 
 ## Timing and control
 
@@ -39,9 +39,9 @@ The digital text has a shadow and no separate background panel. Font sizes curre
 
 ## Test page
 
-`test/index.html` and `test/test.js` reuse the production stylesheet and clock initializer, with a separate test layout and controls. They provide real/mock time selection, editable mock time with keyboard stepping, clock scaling, and the last hand-resynchronization reason/time. Mock mode disables hand animation for fixed-time previews.
+After a build, `test/index.html` and `test/test.js` reuse the stylesheet, readouts and clock initializer from `dist/`, with a separate test layout and controls. They provide real/mock time selection, editable mock time with keyboard stepping, clock scaling, and the last hand-resynchronization reason/time. Mock mode disables hand animation for fixed-time previews.
 
-The palette panel shows the daily color timeline and current-time marker, offers presets and editable stops, and supports JSON import/export and resetting the default palette. These controls are outside the `src/` deployment bundle. This is an interactive test page, not an automated test suite.
+The palette panel shows the daily color timeline and current-time marker, offers presets and editable stops, and supports JSON import/export and resetting the default palette. These controls are outside the `dist/` deployment bundle. This is an interactive test page, not an automated test suite.
 
 ## Compatibility and validation limits
 
@@ -51,7 +51,7 @@ The user reports being happy with Earth after extended use. The user confirmed a
 
 ## Earth backdrop implementation and acceptance
 
-TASK-2.5 established the preferred stationary day/night appearance. The user approved moving toward the main implementation on the `earth-view` branch; TASK-3 integrates it into the normal `src/` entry point. See [candidate acceptance and checks](earth-integration.md).
+TASK-2.5 established the preferred stationary day/night appearance. The user approved moving toward the main implementation on the `earth-view` branch; TASK-3 integrates it into the normal clock entry point. See [candidate acceptance and checks](earth-integration.md).
 
 `earth-math.js` implements the validated NOAA approximate solar direction in the fixed view basis. `earth.js` prepares day/night pixel buffers once and blends on a 512² Canvas once per minute, with no continuous Earth draw loop, new image requests during ordinary updates, or clock-hand animation changes. A hidden page cancels its Earth timer and pending load callbacks; resume uses current time without catch-up. A missing renderer/night image falls back to the local daytime still; a missing day image leaves the black clock. Source maps, transformations, terms and credits are bundled in [the deployed attribution file](../src/assets/earth/ATTRIBUTION.md).
 
@@ -59,4 +59,4 @@ A page launched in Gradient skips Earth image requests. Switching away from Eart
 
 The user's operating model is a dedicated iPad clock running continuously for days/weeks. Priorities are hand smoothness during the minute redraw, low-light readability, bounded retained state and sustained stability. Startup-only download/decoding is secondary. Fixed working memory is an implementation estimate, not a reason by itself to reject the candidate.
 
-TASK-2.4 tracks both backgrounds on the actual iPad, including a Home Screen relaunch and overnight use. Simulation and desktop observations do not prove old-Safari compatibility or days of physical-device stability. Mainline merge and deployment require acceptance of the branch candidate. [Hosting](hosting.md) covers the complete source bundle; it has not been deployed by this work.
+TASK-2.4 tracks both backgrounds on the actual iPad, including a Home Screen relaunch and overnight use. Simulation and desktop observations do not prove old-Safari compatibility or days of physical-device stability. Mainline merge and deployment require acceptance of the branch candidate. Deployment uses only the contents of `dist/`.

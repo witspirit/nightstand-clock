@@ -1,27 +1,28 @@
 # Hosting
 
-## Upload
+## Build and preview
 
-The [component build](components.md) keeps the compiled readouts in `src/`. Run `npm run check` from the repository root after installing development dependencies to verify that the generated script matches its TypeScript source.
+Use Node.js 24 for the build and Python 3 for the local server. On Windows, use `py -3` in place of `python3`. Run these commands from the repository root.
 
-The deployable bundle is the entire `src/` tree, including `brightness.js`, the generated `readouts.js`, the Earth scripts, both local JPEGs and `assets/earth/ATTRIBUTION.md`. Uploading only the original three clock files would omit the Earth renderer and settings controls. Keep imagery credits alongside the deployed assets. The HTML references a shared CSS/JS revision (`?v=readouts-1`). Bump that revision whenever those shipped resources change. When deploying, serve the HTML with revalidation (for example, `Cache-Control: no-cache`) so clients discover the current resource URLs. See the [cached-resource correction](earth-integration.md#cached-resource-upgrade-correction--2026-11-04) and [clock settings](brightness.md).
-
-The `earth-view` implementation is a branch candidate. Review it and complete the iPad acceptance checks in [Earth integration](earth-integration.md) before the separately authorized mainline merge/deployment.
-
-Or use the AWS CLI:
-
-```bash
-aws s3 sync src/ s3://nightstand-clock.witspirit.be/ --delete --profile witspirit
+```sh
+npm ci --ignore-scripts
+npm run build
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-## Serving
+Open [the clock](http://127.0.0.1:8000/). The server exposes only `dist/`, with `index.html` at its root. The build recreates this directory from `src/` and includes the compiled readouts, styles, clock and settings scripts, Earth renderer, both JPEGs and `assets/earth/ATTRIBUTION.md`. Keep the credits with the images. Rebuild after source changes and publish only after a successful build.
 
-It is served from there using S3 static website hosting.
+For development, stop that server and run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root. The [clock controls](http://127.0.0.1:8000/test/) and [Earth previews](http://127.0.0.1:8000/test/earth/) load their shared files from [the built site](http://127.0.0.1:8000/dist/). Keep these test pages local. See [component checks](components.md) and [iPad validation](earth-integration.md).
 
-The endpoint is:
-[http://nightstand-clock.witspirit.be.s3-website-eu-west-1.amazonaws.com/](http://nightstand-clock.witspirit.be.s3-website-eu-west-1.amazonaws.com/) 
+## Publish to S3
 
+Upload only the contents of `dist/` to the dedicated website bucket. Review the destination with `--dryrun` first because `--delete` removes remote files absent from the build. Run the following commands only for an authorized deployment.
 
-DNS Alias is available, so the hosted website is now also available at:
-[http://nightstand-clock.witspirit.be/](http://nightstand-clock.witspirit.be/) 
+```sh
+aws s3 sync dist/ s3://nightstand-clock.witspirit.be/ --delete --profile witspirit
+aws s3 cp dist/index.html s3://nightstand-clock.witspirit.be/index.html --cache-control no-cache --content-type text/html --profile witspirit
+```
 
+The second command explicitly sets HTML revalidation so clients can discover updated resource URLs. When shipped CSS or JavaScript changes, bump the shared `?v=readouts-1` revision in [the source HTML](../src/index.html) and [the brightness regression](../test/check-brightness.cjs) together before building. See the [cached-resource regression](earth-integration.md#cached-resource-upgrade-correction--2026-11-04).
+
+S3 static website hosting serves the [website endpoint](http://nightstand-clock.witspirit.be.s3-website-eu-west-1.amazonaws.com/) and its [DNS alias](http://nightstand-clock.witspirit.be/).

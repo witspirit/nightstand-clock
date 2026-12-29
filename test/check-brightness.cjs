@@ -2,7 +2,7 @@
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('assert'), fs = require('fs'), http = require('http'), path = require('path');
 const tmp = require('os').tmpdir();
-const origin = 'http://127.0.0.1:8005', root = process.cwd();
+const origin = 'http://127.0.0.1:8005', root = path.resolve('dist');
 const key = 'nightstand-brightness-v1';
 const server = http.createServer((req, res) => {
     let file = path.join(root, new URL(req.url, origin).pathname);
@@ -40,7 +40,7 @@ const server = http.createServer((req, res) => {
     try {
         // November: Brussels is UTC+1. Start just before local 20:00.
         await page.clock.install({time:new Date('2026-11-07T18:59:58Z')});
-        await page.goto(origin + '/src/');
+        await page.goto(origin + '/');
         await page.locator('#earth-surface').waitFor({state:'visible'});
         assert(await page.locator('#brightness-panel').isHidden());
         assert.equal(await opacity('#clock-container'), 1);
@@ -158,7 +158,7 @@ const server = http.createServer((req, res) => {
         const nightMap = '**/assets/earth/night.jpg';
         await loading.route(nightMap, route => { pendingRoute = route; }, {times:1});
         const nightPending = loading.waitForRequest(nightMap);
-        await loading.goto(origin + '/src/', {waitUntil:'domcontentloaded'});
+        await loading.goto(origin + '/', {waitUntil:'domcontentloaded'});
         await nightPending;
         await loading.locator('#brightness-toggle').tap();
         await selectBackground('gradient', loading);
@@ -176,7 +176,7 @@ const server = http.createServer((req, res) => {
                 Storage.prototype.setItem = function () { throw Error('storage blocked'); };
                 if (readsBlocked) Storage.prototype.getItem = function () { throw Error('storage blocked'); };
             }, readsBlocked);
-            await blocked.goto(origin + '/src/');
+            await blocked.goto(origin + '/');
             await blocked.locator('#brightness-toggle').tap();
             await selectBackground('gradient', blocked);
             assert(await blocked.locator('#earth-backdrop').isHidden());

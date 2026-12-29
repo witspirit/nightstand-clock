@@ -4,15 +4,16 @@ The user chose the Brasschaat-centered day/night Earth in TASK-3 and reported be
 
 ## Review the candidate
 
-Serve the repository root:
+After [installing dependencies](hosting.md), build and serve the clock from the repository root.
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1
+npm run build
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open **http://127.0.0.1:8000/src/**. This is the normal clock page with animated hands and actual date/time. There are no experiment controls, debug status lines or location permission prompts. In Earth mode the globe sits on black, north up, centered on Brasschaat. Its diameter is 90% of the smaller viewport dimension. Default opacity is 100% by day and 40% at night. Tap the top-right corner to switch to Gradient or change the [clock settings](brightness.md).
+Open **http://127.0.0.1:8000/**. This is the normal clock page with animated hands and actual date/time. There are no experiment controls, debug status lines or location permission prompts. In Earth mode the globe sits on black, north up, centered on Brasschaat. Its diameter is 90% of the smaller viewport dimension. Default opacity is 100% by day and 40% at night. Tap the top-right corner to switch to Gradient or change the [clock settings](brightness.md).
 
-The [earlier comparison](../test/earth/solar.html) retains deterministic UTC presets and off/day-still/palette comparisons. Production does not depend on `test/`; its assets and code are all under `src/`. [Credits and exact imagery provenance](../src/assets/earth/ATTRIBUTION.md) accompany that bundle. Solar geometry and artistic twilight limitations are described in [the experiment report](../test/earth/SOLAR.md).
+Use the [development server](hosting.md#build-and-preview) to open the [earlier comparison](../test/earth/solar.html). It retains deterministic UTC presets and off/day-still/palette comparisons. The complete site lives in `dist/` and runs independently of `test/`. [Credits and exact imagery provenance](../src/assets/earth/ATTRIBUTION.md) accompany that bundle. Solar geometry and artistic twilight limitations are described in [the experiment report](../test/earth/SOLAR.md).
 
 ## What changed
 
@@ -32,12 +33,10 @@ Desktop verification passed on 2026-11-04 in Linux headless Chromium **156.0.807
 
 These are desktop implementation checks. Actual low-brightness readability, old Safari behavior and days/weeks of operation are still unverified. At the time of those initial checks, visual approval was still pending; acceptance is recorded below.
 
-Run the integration checks with an externally available Playwright/Chromium installation:
+Follow the [browser setup](components.md#build-and-verify) and run the integration check from the repository root.
 
 ```sh
-node --check src/earth.js
-node --check src/earth-math.js
-node --check src/script.js
+npm run build
 node test/check-production-earth.cjs
 ```
 
@@ -49,7 +48,7 @@ Set `PLAYWRIGHT_MODULE` and `BROWSER_EXECUTABLE` when the tools are installed ou
 2. On the actual iPad, confirm the normal page works in its installed Safari and compare hands with Earth and Gradient. Observe several minute redraws and minute rollovers. A periodic hitch deserves attention even if first load is slow or fast.
 3. Check background/resume, orientation and unavailable-image behavior. Use the existing TASK-2.4 device context/checklist; startup timings are optional supporting context, not the primary acceptance threshold.
 4. Run at least the 30-minute focused check already tracked in TASK-2.4, then leave the candidate running overnight and ideally for several days. Record reloads/crashes, increasing slowdown, clock drift, repeated requests or loss of the Earth/clock. An accelerated day cannot replace this trial. A modest fixed allocation is acceptable; growing retained state or browser reloads need investigation.
-5. Record the user's acceptance and device observations, resolve material issues, then merge the reviewed feature branch into mainline. Deployment remains a separate explicit action using the complete `src/` bundle. No merge or deployment was performed by TASK-3.
+5. Record the user's acceptance and device observations, resolve material issues, then merge the reviewed feature branch into mainline. Deployment remains a separate explicit action using the complete `dist/` bundle. No merge or deployment was performed by TASK-3.
 
 Geolocation, HTTPS changes, live clouds/weather and a larger image-resolution experiment are outside this integration. The current images are 512², scaled to about 691 CSS pixels at the initial iPad dimensions; future detail changes should be judged on visible benefit and redraw smoothness rather than startup-byte targets.
 
@@ -61,9 +60,10 @@ The production entry point now uses the same explicit `?v=earth-1` revision on a
 
 `test/check-production-cache.cjs` seeds the preceding CSS/clock initializer into a real Chromium HTTP cache, reproduces the unversioned failure, then reloads the fixed entry point without clearing the cache. It verifies black background, 28% opacity, matching Earth/dial centers, 90% globe diameter and a fully visible dial at 1896 × 1020, 1024 × 768 and 768 × 1024. Black remains after two simulated minute updates. [Raw regression results](../test/production-cache-results.json) and a [corrected capture from the actual localhost server](../test/earth/previews/production-cache-fixed.jpg) are retained. The actual `http://127.0.0.1:8000/src/index.html` page was separately verified, including the missing-math still fallback with versioned URLs. No user-browser cache was inspected directly.
 
-Run this focused regression with the same external Playwright/Chromium environment:
+Run the focused cache regression with the same browser setup.
 
 ```sh
+npm run build
 node test/check-production-cache.cjs
 ```
 

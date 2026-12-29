@@ -11,10 +11,10 @@ const exercise = async (time, date) => {
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
 
     // Isolate the real controller from the independent Earth and brightness timers.
-    const html = readFileSync('src/index.html', 'utf8').split('<script')[0];
+    const html = readFileSync('dist/index.html', 'utf8').split('<script')[0];
     await page.setContent(html.replace(/<link[^>]+>/g, ''));
-    await page.addScriptTag({ path: 'src/readouts.js' });
-    await page.addScriptTag({ path: 'src/script.js' });
+    await page.addScriptTag({ path: 'dist/readouts.js' });
+    await page.addScriptTag({ path: 'dist/script.js' });
 
     const result = await page.evaluate(readouts => {
         const host = document.getElementById('digital-container');
@@ -110,7 +110,7 @@ const checkAnalogFallback = async () => {
     const page = await browser.newPage();
     page.on('pageerror', error => errors.push(error.message));
     await page.route('**/readouts.js*', route => route.abort());
-    await page.goto(new URL('../src/index.html', import.meta.url).href);
+    await page.goto(new URL('../dist/index.html', import.meta.url).href);
     assert.equal(await page.locator('#digital-container > *').count(), 0);
     assert.equal(await page.locator('.tick').count(), 60);
     const hand = page.locator('#second-hand');

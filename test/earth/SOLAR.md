@@ -2,13 +2,14 @@
 
 ## Open and compare
 
-From repository root:
+After [installing dependencies](../../docs/hosting.md), run these commands from the repository root.
 
 ```sh
+npm run build
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open **http://127.0.0.1:8000/test/earth/solar.html**. The [still-composition entry page](index.html) links here. Serve the entire repository so the unchanged production clock CSS/JS resolves. For iPad LAN access follow [the existing hosting instructions](README.md); HTTPS hosting and deployment are unchanged. Do not run the production sync/delete command for experiments.
+Open **http://127.0.0.1:8000/test/earth/solar.html**. The [still-composition entry page](index.html) links here. Serve the repository root locally so the clock styles and scripts in `../../dist/` resolve. For iPad LAN access follow [the existing hosting instructions](README.md); HTTPS hosting and deployment are unchanged. Do not run the production sync/delete command for experiments.
 
 The default is a stationary Brasschaat globe, centered with diameter 90% of the smaller viewport dimension, opacity 28%, and deterministic March dawn. Compare **Earth off**, **Original still baseline**, and **Brasschaat daytime still** in the same harness. The last comparison isolates the lighting from a change in globe orientation/texture. The original still retains its historical clouds and baked shading. [Earlier motion/gradient comparisons](motion.html) remain separate.
 

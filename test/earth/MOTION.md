@@ -4,13 +4,14 @@
 
 The preferred **centered, 90%-diameter globe at 28% opacity** now has a separate [motion/lighting comparison](motion.html). It includes Earth off, the original still, and twelve locally pre-rendered longitude views. Stationary mode and an independent illustrative lighting overlay remain available. No `src/` file or production deployment changed.
 
-From the repository root:
+After [installing dependencies](../../docs/hosting.md), run these commands from the repository root.
 
 ```sh
+npm run build
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open **http://127.0.0.1:8000/test/earth/motion.html**. For device access use the LAN binding/hosting instructions in [the still experiment](README.md). Serve the whole repository so `../../src/` resolves; never use the production sync/delete command for experiments.
+Open **http://127.0.0.1:8000/test/earth/motion.html**. For device access use the LAN binding/hosting instructions in [the still experiment](README.md). Serve the repository root locally so `../../dist/` resolves. Keep experiments out of the production sync.
 
 1. Start with **Original still / Stationary / lighting off**, the default baseline. Compare **Earth off** in this same harness, and the linked untouched production page separately.
 2. Select **Pre-rendered longitude views**. With Stationary selected, choose any of twelve views to inspect geography and lighting without movement. Choose **Step every 30 seconds** to advance through them; changing longitude becomes available only for this view type. Each image differs by 30° longitude, with at least six minutes per circuit. This is accelerated, illustrative stepped rotation, independent of actual Earth rotation, date, timezone and clock time.

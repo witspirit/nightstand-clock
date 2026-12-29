@@ -1,6 +1,6 @@
 # Clock settings
 
-The production `src/index.html` page includes background and brightness controls for use in the iPad Home Screen app. Tap the invisible **64 × 64 pixel target in the top-right corner** to show or hide the panel. The panel also has a Hide button; Escape closes it on a keyboard. It starts closed after every launch. The closed target has no icon, border, background or tap highlight, including when both intensity settings are zero.
+The built `dist/index.html` page includes background and brightness controls for use in the iPad Home Screen app. Tap the invisible **64 × 64 pixel target in the top-right corner** to show or hide the panel. The panel also has a Hide button; Escape closes it on a keyboard. It starts closed after every launch. The closed target has no icon, border, background or tap highlight, including when both intensity settings are zero.
 
 ## Background
 
@@ -28,7 +28,7 @@ Settings belong to the browser/Home Screen app and website origin, rather than a
 
 ## iPad trial and deployment
 
-Upload the **entire `src/` tree**, including the new `brightness.js`. The HTML retains `apple-mobile-web-app-capable=yes` and the `black` status bar style. Serve HTML with revalidation so a normal reload discovers the versioned clock assets. See [hosting](hosting.md). These changes do not themselves upload the bundle or replace the deployed website.
+Run `npm run build` and upload only the contents of **`dist/`**, including `brightness.js`. The HTML retains `apple-mobile-web-app-capable=yes` and the `black` status bar style. Serve HTML with revalidation so a normal reload discovers the versioned clock assets. See [hosting](hosting.md). These changes do not themselves upload the bundle or replace the deployed website.
 
 1. Open the updated production URL from the iPad Home Screen to use standalone mode. If creating the shortcut, use Safari's Add to Home Screen. Confirm the browser chrome is absent and the status bar is black on the actual iPad.
 2. Disable the accessibility dimming filter and set hardware brightness low. Tap the top-right corner, select Night, and tune Clock first. Adjust Earth separately; hide the panel between comparisons.
@@ -45,6 +45,6 @@ On 2026-11-08, the production brightness browser check passed in Chromium 156.0.
 
 The full production Earth regression also passed: four illumination instants in both orientations, a simulated day of minute redraws with reused buffers and image requests, hide/resume cycles, renderer/image fallbacks, and two actual 65-second observations across clock/Earth updates. Results are in `/tmp/production-earth-results.json` for this run. No production rendering changes were needed; the brightness runner's animation assertion was corrected to observe real CSS animation time separately from simulated JavaScript time.
 
-Run `node test/check-brightness.cjs` with Playwright available. As with the other browser runners, `PLAYWRIGHT_MODULE` and `BROWSER_EXECUTABLE` can point to an existing external installation. Results and captures are written to the system temporary directory with the prefix `brightness-`. These desktop checks do not replace the iPad trial above.
+Run `npm run build` before `node test/check-brightness.cjs` with Playwright available. As with the other browser runners, `PLAYWRIGHT_MODULE` and `BROWSER_EXECUTABLE` can point to an existing external installation. Results and captures are written to the system temporary directory with the prefix `brightness-`. These desktop checks do not replace the iPad trial above.
 
 On 2026-11-08, the first actual iPad 2 trial reported working controls, a dropdown display issue, and suitable Day clock/Earth settings of 100% each. Nighttime assessment is still pending. After replacing the selector with buttons, the focused brightness and cache/layout browser checks passed again; portrait and landscape captures were inspected. The full Earth regression above belongs to the preceding release; its illumination expectations now follow the active profile defaults.

@@ -6,5 +6,5 @@
     "types": [],
     "isolatedModules": true
   },
-  "include": ["components/**/*.ts"]
+  "include": ["src/components/**/*.ts"]
 }
