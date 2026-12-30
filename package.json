@@ -2,15 +2,20 @@
   "name": "nightstand-clock",
   "private": true,
   "scripts": {
+    "dev": "node server.mjs --dev",
     "build": "tsc --noEmit && node build.mjs",
+    "preview": "node server.mjs",
     "check": "tsc --noEmit && node build.mjs --check",
     "test": "npm run build && node test/check-readouts.mjs",
     "test:regression": "npm run build && node test/check-brightness.cjs && node test/check-production-cache.cjs && node test/check-production-earth.cjs"
   },
   "devDependencies": {
+    "@rollup/plugin-swc": "0.5.1",
     "@swc/core": "1.16.32",
     "acorn": "8.19.2",
     "playwright": "1.66.1",
+    "rollup": "5.2.1",
+    "sirv": "3.0.2",
     "typescript": "7.1.2"
   }
 }

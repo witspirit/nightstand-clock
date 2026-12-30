@@ -4,6 +4,7 @@
     "noEmit": true,
     "lib": ["ES5", "DOM"],
     "types": [],
+    "allowImportingTsExtensions": true,
     "isolatedModules": true
   },
   "include": ["src/components/**/*.ts"]

@@ -1,3 +1,5 @@
+import { DigitalTime } from "./digital-time.ts";
+
 interface ClockComponent {
     element: HTMLElement;
     onMinute?: (now: Date) => void;
@@ -5,21 +7,6 @@ interface ClockComponent {
 }
 
 type ReadoutOptions = { time?: boolean; date?: boolean };
-
-const twoDigits = (value: number): string => value < 10 ? "0" + value : String(value);
-
-const DigitalTime = (): ClockComponent => {
-    const element = document.createElement("div");
-    element.id = "digital-time";
-    element.textContent = "--:--";
-
-    return {
-        element,
-        onMinute: now => {
-            element.textContent = twoDigits(now.getHours()) + ":" + twoDigits(now.getMinutes());
-        }
-    };
-};
 
 const DayDate = (): ClockComponent => {
     const element = document.createElement("div");
@@ -65,3 +52,5 @@ const mountReadouts = (host: HTMLElement, { time = true, date = true }: ReadoutO
         lastDay = day;
     };
 };
+
+export default mountReadouts;
