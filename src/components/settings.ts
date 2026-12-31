@@ -18,6 +18,7 @@ export const Settings = ({ background, onChange }: SettingsProps) => {
             <div>Background</div>
             <button type="button" data-background="earth" aria-pressed="true">Earth</button>
             <button type="button" data-background="gradient" aria-pressed="false">Gradient</button>
+            <button type="button" data-background="orbital" aria-pressed="false">Orbital</button>
         </div>
         <div class="setting-options" id="brightness-mode" role="group" aria-label="Brightness profile">
             <div>Brightness profile</div>
@@ -29,8 +30,9 @@ export const Settings = ({ background, onChange }: SettingsProps) => {
         <label for="clock-brightness">Clock <span id="clock-brightness-value"></span></label>
         <input id="clock-brightness" type="range" min="0" max="100" step="1" value="12">
         <div id="earth-controls">
-            <label for="earth-brightness">Earth <span id="earth-brightness-value"></span></label>
+            <label for="earth-brightness"><b id="backdrop-name">Earth</b> <span id="earth-brightness-value"></span></label>
             <input id="earth-brightness" type="range" min="0" max="100" step="1" value="40">
+            <p id="orbital-key">The gold dot marks Brasschaat, Belgium. Earth and Orbital share this brightness.</p>
         </div>
         <p>Auto: Day 08:00–20:00, Night 20:00–08:00 (local time). Select Day or Night to adjust and preview it.</p>
         <p id="brightness-storage">Settings save on this device. Tap the top-right corner to show or hide controls.</p>
@@ -40,6 +42,7 @@ export const Settings = ({ background, onChange }: SettingsProps) => {
     const panel = element.querySelector<HTMLElement>("#brightness-panel")!;
     const storage = element.querySelector<HTMLElement>("#brightness-storage")!;
     const description = element.querySelector<HTMLElement>("#brightness-profile")!;
+    const backdropName = element.querySelector<HTMLElement>("#backdrop-name")!;
     let active: Profile;
 
     const change = () => {
@@ -98,6 +101,8 @@ export const Settings = ({ background, onChange }: SettingsProps) => {
         active = settings.mode === "auto" ? automatic : settings.mode;
         const profile = settings[active];
         markBackground(settings.background);
+        const name = settings.background === "orbital" ? "Orbital" : "Earth";
+        if (backdropName.textContent !== name) backdropName.textContent = name;
         markMode(settings.mode);
         clockSlider(profile.clock);
         earthSlider(profile.earth);

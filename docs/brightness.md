@@ -4,14 +4,25 @@ The built `dist/index.html` page includes background and brightness controls for
 
 ## Background
 
-Choose **Earth** or **Gradient**. The choice applies immediately and stays the same across Day and Night. Earth is the default, including for devices with saved brightness settings from earlier versions. An unknown background also falls back to Earth without discarding valid brightness settings.
+Choose **Earth**, **Gradient** or **Orbital**. The choice applies immediately and stays the same across Day and Night. Earth is the default, including for devices with saved brightness settings from earlier versions. An unknown background also falls back to Earth without discarding valid brightness settings.
 
 - **Earth** shows the Brasschaat globe against black, with sunlight calculated from the current date and time.
 - **Gradient** uses the original colors for the local time of day. The Clock slider still applies. The Earth slider is hidden and keeps its saved values for the next time you select Earth.
+- **Orbital** shows the Sun at the hands’ pivot. It shares the saved Earth brightness in each profile. Adjusting either backdrop also changes the other.
+
+## Reading Orbital
+
+Imagine looking down on the North Pole. Earth starts at the top on January 1 UTC and travels counterclockwise, reaching the left in April, the bottom in July and the right in October. The twelve small marks divide the year evenly. The gold dot on the rotating map marks Brasschaat, Belgium. It faces the Sun at local solar noon and points away at solar midnight. The clock still shows device time.
+
+The Moon always has one bright half facing the Sun. Read the phase from its **position**. New Moon is between Earth and the Sun. Follow the small orbit counterclockwise through first quarter to full Moon on the far side, then last quarter. Use the [layout preview](components.md#try-a-layout) to step through these positions. The UTC instants come from the [2026 phase table](https://astropixels.com/almanac/almanac21/almanac2026gmt.html).
+
+[Orbital](../src/components/orbital.ts) uses circular paths, exaggerated bodies and distances, a schematic polar map and a straight day/night boundary. It ignores axial tilt, eclipses and orbital inclination. The year uses the fraction of the current UTC calendar year. Rotation uses the existing solar longitude calculation, with mean solar time at 4.494° E as a fallback. Lunar elongation uses the largest longitude terms from Meeus, *Astronomical Algorithms*, chapters 25 and 47. Treat it as a visual guide.
+
+The SVG is built once on first use. Four transforms change on visible minute updates, selection and resume. It requires no additional images, network requests or timers. Orbital shortens the dial ticks and moves the smaller readouts inside the lunar path. Hands can briefly cover the marker. On iPad 2, check SVG repainting across minute changes, the gold dot and date at night brightness, and hand motion after sleep and an overnight run. Try the shared brightness first, then assess whether the Sun needs separate dimming.
 
 ## Brightness
 
-Clock and Earth sliders independently control their layer opacity from 0–100%. Zero hides that layer; Earth 40% matches the preceding production appearance, and Clock 100% matches the original dial/hands. Percentages describe opacity, not measured luminance or the iPad hardware brightness setting. Dim hands can reveal the underlying Earth, so evaluate the two settings together. Controls have their own dark styling so they stay usable even with both layers hidden.
+Clock and backdrop sliders independently control their layer opacity from 0–100%. Zero hides that layer; Earth 40% matches the preceding production appearance, and Clock 100% matches the original dial/hands. Percentages describe opacity, not measured luminance or the iPad hardware brightness setting. Dim hands can reveal the underlying Earth, so evaluate the two settings together. Controls have their own dark styling so they stay usable even with both layers hidden.
 
 ## Profiles
 

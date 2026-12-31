@@ -30,7 +30,7 @@ const server = http.createServer((req, res) => {
         const pressed = target.locator('#background-mode [aria-pressed="true"]');
         assert.equal(await pressed.count(), 1);
         assert.equal(await pressed.getAttribute('data-background'), name);
-        assert.equal(await target.locator('#earth-brightness').isVisible(), name === 'earth');
+        assert.equal(await target.locator('#earth-brightness').isVisible(), name !== 'gradient');
     }
     async function selectProfile(name, target = page) {
         await target.locator('#brightness-mode [data-profile="' + name + '"]').tap();
@@ -107,7 +107,7 @@ const server = http.createServer((req, res) => {
         await page.clock.resume();
         await page.waitForFunction(previous => getComputedStyle(document.getElementById('second-hand')).transform !== previous, hand);
         for (const resource of ['style.css','readouts.js','script.js','earth-math.js']) {
-            assert(requests.some(url => url.endsWith('/' + resource + '?v=layouts-1')));
+            assert(requests.some(url => url.endsWith('/' + resource + '?v=orbital-1')));
         }
         // Changing the background leaves the dial and both profiles intact.
         const dialTick = await page.locator('.tick').first().elementHandle();
@@ -136,7 +136,19 @@ const server = http.createServer((req, res) => {
         assert.equal(imageCount(), beforeReload);
         await page.locator('#brightness-toggle').tap();
         await selectProfile('auto');
+        await selectBackground('orbital');
+        assert.equal(await opacity('#orbital-backdrop'), .55);
+        assert.equal(await page.locator('#backdrop-name').textContent(), 'Orbital');
+        assert(await page.locator('#orbital-key').isVisible());
+        await page.reload();
+        await page.locator('#orbital-sun').waitFor({state:'visible'});
+        assert.equal(imageCount(), beforeReload);
+        assert.equal(await opacity('#orbital-backdrop'), .55);
+        assert(await page.locator('#earth-backdrop').isHidden());
+        await page.locator('#brightness-toggle').tap();
         await selectBackground('earth');
+        assert(await page.locator('#orbital-backdrop').isHidden());
+        assert(await page.locator('#orbital-key').isHidden());
         await page.locator('#earth-surface').waitFor({state:'visible'});
         assert.equal(await opacity('#clock-container'), .62);
         assert.equal(await opacity('#earth-backdrop'), .55);

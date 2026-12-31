@@ -19,6 +19,8 @@
         }
         #preview label { display: block; padding: 6px 0; }
         #preview select { font: inherit; }
+        #preview.compact label { display: none; }
+        #preview button { font: inherit; padding: 4px; }
     </style>
 </head>
 <body>
@@ -32,6 +34,30 @@
         </label>
         <label><input id="time" type="checkbox" checked> Time</label>
         <label><input id="date" type="checkbox" checked> Day and date</label>
+        <label>Instant
+            <select id="instant">
+                <option value="">Live</option>
+                <optgroup label="2026 · Brasschaat">
+                    <option value="2026-03-20T11:50:15Z">Solar noon</option>
+                    <option value="2026-03-20T23:50:15Z">Solar midnight</option>
+                </optgroup>
+                <optgroup label="2026 · Moon">
+                    <option value="2026-01-18T19:52:30Z">New</option>
+                    <option value="2026-01-26T04:47:30Z">First quarter</option>
+                    <option value="2026-02-01T22:09:30Z">Full</option>
+                    <option value="2026-02-09T12:43:30Z">Last quarter</option>
+                </optgroup>
+                <optgroup label="Year">
+                    <option value="2026-01-01T09:10:20Z">Jan 1</option>
+                    <option value="2026-04-01T09:10:20Z">Apr 1</option>
+                    <option value="2026-07-01T09:10:20Z">Jul 1</option>
+                    <option value="2026-10-01T09:10:20Z">Oct 1</option>
+                    <option value="2026-12-31T23:59:30Z">Dec 31 UTC</option>
+                    <option value="2027-01-01T00:00:30Z">Jan 1 UTC</option>
+                </optgroup>
+            </select>
+        </label>
+        <button id="compact" type="button">Hide controls</button>
     </form>
     <script>window.__TEST_MODE__ = true;</script>
     <script src="readouts.js"></script>
@@ -39,17 +65,25 @@
     <script src="script.js"></script>
     <script>
         function preview() {
+            var instant = document.getElementById("instant").value;
             var clock = window.initNightstandClock("clock-container", {
                 layout: document.getElementById("layout").value,
                 readouts: {
                     time: document.getElementById("time").checked,
                     date: document.getElementById("date").checked
                 },
+                timeProvider: instant ? function () { return new Date(instant); } : undefined,
+                animateHands: !instant,
                 settings: true
             });
             clock.start();
         }
         document.getElementById("preview").addEventListener("change", preview);
+        document.getElementById("compact").onclick = function () {
+            var form = document.getElementById("preview");
+            form.className = form.className ? "" : "compact";
+            this.textContent = form.className ? "Show" : "Hide controls";
+        };
         preview();
     </script>
 </body>

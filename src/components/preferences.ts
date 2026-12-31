@@ -1,4 +1,4 @@
-export type Background = "earth" | "gradient";
+export type Background = "earth" | "gradient" | "orbital";
 export type Profile = "day" | "night";
 export type Mode = Profile | "auto";
 export type Brightness = { clock: number; earth: number };
@@ -25,7 +25,7 @@ export const readPreferences = (background: Background): Preferences => {
     try {
         const saved = JSON.parse(window.localStorage.getItem(key) || "null");
         if (!saved || typeof saved !== "object") return settings;
-        if (saved.background === "earth" || saved.background === "gradient") settings.background = saved.background;
+        if (saved.background === "earth" || saved.background === "gradient" || saved.background === "orbital") settings.background = saved.background;
         if (saved.mode === "auto" || saved.mode === "day" || saved.mode === "night") settings.mode = saved.mode;
         const names: Profile[] = ["day", "night"];
         names.forEach(name => {

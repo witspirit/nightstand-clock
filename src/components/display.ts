@@ -3,6 +3,7 @@ import type { LayoutOptions } from "./layout.ts";
 import { Gradient } from "./gradient.ts";
 import type { ColorStop } from "./gradient.ts";
 import { Earth } from "./earth.ts";
+import { Orbital } from "./orbital.ts";
 import { Settings } from "./settings.ts";
 import type { Background } from "./preferences.ts";
 
@@ -16,15 +17,18 @@ export const mountDisplay = (container: HTMLElement, options: DisplayOptions) =>
     const { dial, parts } = ClockFace(options, window.ClockReadouts);
     const gradient = Gradient(document.body, options.colorStops);
     let background = options.background || (options.settings ? "earth" : "gradient");
-    const earth = options.settings || background === "earth" ? Earth() : undefined;
+    const backdrops: { name: Background; layer: ReturnType<typeof Earth> }[] = [];
+    if (options.settings || background === "earth") backdrops.push({ name: "earth", layer: Earth() });
+    if (options.settings || background === "orbital") backdrops.push({ name: "orbital", layer: Orbital() });
     let current: Date;
     let suspended = true;
 
     const showBackground = () => {
         document.body.setAttribute("data-background", background);
-        if (!earth) return;
-        if (background === "earth" && !suspended) earth.show(current);
-        else earth.hide();
+        backdrops.forEach(({ name, layer }) => {
+            if (background === name && !suspended) layer.show(current);
+            else layer.hide();
+        });
     };
 
     const settings = options.settings ? Settings({
@@ -32,8 +36,10 @@ export const mountDisplay = (container: HTMLElement, options: DisplayOptions) =>
         onChange: (next, brightness) => {
             const opacity = String(brightness.clock / 100);
             if (container.style.opacity !== opacity) container.style.opacity = opacity;
-            const globeOpacity = String(brightness.earth / 100);
-            if (earth && earth.element.style.opacity !== globeOpacity) earth.element.style.opacity = globeOpacity;
+            const backdropOpacity = String(brightness.earth / 100);
+            backdrops.forEach(({ layer }) => {
+                if (layer.element.style.opacity !== backdropOpacity) layer.element.style.opacity = backdropOpacity;
+            });
             if (background === next) return;
             background = next;
             showBackground();
@@ -44,7 +50,7 @@ export const mountDisplay = (container: HTMLElement, options: DisplayOptions) =>
     container.textContent = "";
     container.appendChild(dial.element);
     const parent = container.parentNode!;
-    if (earth) parent.insertBefore(earth.element, container);
+    backdrops.forEach(({ layer }) => parent.insertBefore(layer.element, container));
     if (settings) parent.appendChild(settings.element);
 
     let lastMinute: number | undefined;
@@ -58,7 +64,9 @@ export const mountDisplay = (container: HTMLElement, options: DisplayOptions) =>
         if (minute === lastMinute && day === lastDay) return;
 
         if (settings) settings.onMinute(now);
-        if (earth) earth.onMinute(now);
+        backdrops.forEach(({ name, layer }) => {
+            if (!suspended && background === name) layer.onMinute(now);
+        });
         for (let i = 0; i < parts.length; i++) {
             const part = parts[i];
             if (minute !== lastMinute && part.onMinute) part.onMinute(now);
@@ -78,11 +86,11 @@ export const mountDisplay = (container: HTMLElement, options: DisplayOptions) =>
         },
         pause: () => {
             suspended = true;
-            if (earth) earth.hide();
+            backdrops.forEach(({ layer }) => layer.hide());
             if (settings) settings.stop();
         },
         remove: () => {
-            if (earth) parent.removeChild(earth.element);
+            backdrops.forEach(({ layer }) => parent.removeChild(layer.element));
             if (settings) parent.removeChild(settings.element);
         }
     };

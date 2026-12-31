@@ -213,14 +213,26 @@ html, body {
 }
 
 /* Fixed geography; sunlight alone changes. Clock remains in the foreground. */
-body[data-background="earth"] {
+body[data-background="earth"], body[data-background="orbital"] {
     background-color: #000;
     transition: none;
 }
 body[data-background="gradient"] #earth-controls {
     display: none;
 }
-#earth-backdrop {
+#orbital-key { display: none; }
+body[data-background="orbital"] #orbital-key { display: block; }
+#orbital-key::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffcd56;
+    margin-right: 5px;
+}
+#backdrop-name { font-weight: normal; }
+#earth-backdrop, #orbital-backdrop {
     display: none;
     position: absolute;
     width: 90vmin;
@@ -234,12 +246,43 @@ body[data-background="gradient"] #earth-controls {
     opacity: 0.4;
     pointer-events: none;
 }
+#orbital-backdrop {
+    width: 94vmin;
+    height: 94vmin;
+    opacity: 1;
+}
+#orbital-backdrop svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+/* Leave room for a full Moon near an hour mark. */
+body[data-background="orbital"] .tick-hour::after { top: 1vmin; height: 3.1vmin; }
+body[data-background="orbital"] .tick-minute::after { top: 1.6vmin; height: 1.7vmin; }
+body[data-background="orbital"] #center-dot {
+    background: #fff3bd;
+    border-color: #ffac38;
+}
+/* Keep the readout corners inside the Moon's innermost pass. */
+body[data-background="orbital"] #digital-time {
+    font-size: 12vmin;
+    line-height: 1;
+    margin-bottom: 0.8vmin;
+}
+body[data-background="orbital"] #digital-date {
+    font-size: 3.25vmin;
+    letter-spacing: 0.06vmin;
+    line-height: 1.1;
+}
+body[data-background="orbital"] #digital-container:not(.split) { top: 63.5%; }
+body[data-background="orbital"] .split #digital-time { top: 34%; }
+body[data-background="orbital"] .split #digital-date { top: 69%; }
 #earth-still, #earth-surface {
     display: none;
     width: 100%;
     height: 100%;
 }
-#earth-backdrop ~ #clock-container {
+#earth-backdrop ~ #clock-container, #orbital-backdrop ~ #clock-container {
     position: relative;
 }
 
@@ -320,9 +363,6 @@ body[data-background="gradient"] #earth-controls {
     -webkit-appearance: none;
     width: 31%;
     padding: 4px;
-}
-#brightness-panel #background-mode button {
-    width: 48%;
 }
 #brightness-panel .setting-options button[aria-pressed="true"] {
     color: #bbb;

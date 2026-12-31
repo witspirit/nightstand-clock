@@ -2,7 +2,8 @@
 declare global {
     interface Window {
         EarthSolar?: {
-            sun: (now: Date) => { vector: number[] };
+            longitude: number;
+            sun: (now: Date) => { vector: number[]; longitude: number };
             blend: (dot: number) => number;
         };
     }

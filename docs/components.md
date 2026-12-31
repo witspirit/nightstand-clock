@@ -2,7 +2,7 @@
 
 ## Try a layout
 
-Run `npm run build` and [serve the repository locally](hosting.md#local-test-pages). Open the [layout preview](http://127.0.0.1:8014/test/layouts.html). Switch between Classic and Split, then uncheck Time or Day and date independently. Uncheck both for the analog dial alone. Tap the top-right corner to swap Earth and Gradient using the real settings panel. Only the local preview has the layout controls.
+Run `npm run build` and [serve the repository locally](hosting.md#local-test-pages). Open the [layout preview](http://127.0.0.1:8014/test/layouts.html). Switch between Classic and Split, then uncheck Time or Day and date independently. Uncheck both for the analog dial alone. Tap the top-right corner to choose Earth, Gradient or [Orbital](brightness.md#reading-orbital) in the real settings panel. The local **Instant** menu freezes the hands, readouts and backdrop together for solar, lunar and annual comparisons. Pick **Day** in settings to compare all samples at the same brightness, then restore **Auto** and **Live** when finished. **Hide controls** collapses the preview menu.
 
 The production entry point in [script.ts](../src/script.ts) selects Classic, with both readouts below the pivot. To try Split with just the time above the pivot, replace the startup options there or run this in the preview console.
 
@@ -16,7 +16,7 @@ var clock = window.initNightstandClock("clock-container", {
 clock.start();
 ```
 
-Change `background` to `"earth"` to swap backdrops. Use `readouts: { time: false }` for the date alone. With `settings: true`, the saved choice takes precedence over the initial background. Reinitializing the same container stops the old clock and replaces its components. A custom page can set `window.__TEST_MODE__ = true` before loading the scripts to skip automatic startup.
+Change `background` to `"earth"` or `"orbital"` to swap backdrops. Use `readouts: { time: false }` for the date alone. With `settings: true`, the saved choice takes precedence over the initial background. Reinitializing the same container stops the old clock and replaces its components. A custom page can set `window.__TEST_MODE__ = true` before loading the scripts to skip automatic startup.
 
 ## Where to make a change
 
@@ -27,6 +27,7 @@ Change `background` to `"earth"` to swap backdrops. Use `readouts: { time: false
 | Draw ticks and synchronize the CSS hands | [dial.ts](../src/components/dial.ts) |
 | Format digital time or the local day and date | [digital-time.ts](../src/components/digital-time.ts) and [day-date.ts](../src/components/day-date.ts) |
 | Blend the maps or interpolate the daily palette | [earth.ts](../src/components/earth.ts) and [gradient.ts](../src/components/gradient.ts) |
+| Draw the Sun, Earth and Moon and rotate the Brasschaat marker | [orbital.ts](../src/components/orbital.ts) |
 | Edit profiles and background, or load and save preferences | [settings.ts](../src/components/settings.ts) and [preferences.ts](../src/components/preferences.ts) |
 
 Each arrangement returns the components to mount in display order. For example, add this function alongside `classic` and `split` in [layout.ts](../src/components/layout.ts), include `dateFirst` in the `layouts` object and select `layout: "dateFirst"` at startup.
@@ -39,7 +40,7 @@ A layout can set a class on the host for its own positioning rules, as Split doe
 
 ## Refresh timing
 
-The controller passes one local `Date` to the display on every maintenance tick. Both readouts render on the first sample. After that, `onMinute` updates the time when the local hour or minute changes and `onDay` updates the calendar date, including month and year changes. Settings, the palette and visible Earth use the same sample on minute or date changes. CSS advances the hands continuously. Hiding the page suspends the timer and cancels pending map loads. Resume samples once and skips missed ticks.
+The controller passes one local `Date` to the display on every maintenance tick. Both readouts render on the first sample. After that, `onMinute` updates the time when the local hour or minute changes and `onDay` updates the calendar date, including month and year changes. Settings, the palette and the visible backdrop use the same sample on minute or date changes. CSS advances the hands continuously. Hiding the page suspends the timer and cancels pending map loads. Resume samples once and skips missed ticks.
 
 ## Build and verify
 
@@ -58,7 +59,7 @@ Open [the development clock](http://127.0.0.1:5173/). Save a component, HTML, CS
 | `npm run check` | Runs strict TypeScript and generates the production bundle in memory. Acorn parses every final script, including Rollup's wrapper, as ES5. Leaves `dist/` untouched. |
 | `npm run build` | Runs the same checks and recreates the standalone `dist/` with readable scripts, styles, images and credits. |
 | `npm run preview` | Serves the last build at [port 8000](http://127.0.0.1:8000/) without watching or injecting a client. Build first. |
-| `npm test` | Rebuilds production and checks both layouts and backgrounds at midnight, analog fallback, readout combinations, DOM writes, timing, rollovers, clock corrections, restart and reinitialization. |
+| `npm test` | Rebuilds production and checks both layouts and all three backgrounds at midnight, orbital geometry and lunar phases, analog fallback, readout combinations, DOM writes, timing, rollovers, clock corrections, restart and reinitialization. |
 | `npm run test:regression` | Rebuilds production and checks brightness, cached assets and Earth. Allow several minutes for the simulated day and two 65-second runs. |
 
 Both test commands need a browser. Install Chromium with `npx playwright install chromium` or set `BROWSER_EXECUTABLE` to an existing Chrome executable. For example, use `$env:BROWSER_EXECUTABLE = (Get-Command chrome.exe).Source` in PowerShell.

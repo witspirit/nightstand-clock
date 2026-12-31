@@ -17,7 +17,7 @@ try {
     await page.goto('http://clock.test/index.html');
 
     for (const layout of ['classic', 'split']) {
-        for (const background of ['earth', 'gradient']) {
+        for (const background of ['earth', 'gradient', 'orbital']) {
             for (const readouts of [{}, { date: false }, { time: false }, { date: false, time: false }]) {
                 await page.evaluate(options => {
                     window.now = new Date(2026, 11, 31, 23, 59, 59, 500);
@@ -32,6 +32,8 @@ try {
                 assert.equal(await page.locator('.tick-minute').count(), 48);
                 assert.equal(await page.locator('body').getAttribute('data-background'), background);
                 await page.locator('#earth-surface').waitFor({ state: background === 'earth' ? 'visible' : 'hidden' });
+
+                assert.equal(await page.locator('#orbital-backdrop').isVisible(), background === 'orbital');
 
                 const snapshot = () => page.evaluate(() => {
                     const get = id => document.getElementById(id);
@@ -79,7 +81,9 @@ try {
         const animations = hands.map(hand => hand.getAnimations()[0]);
         const before = getComputedStyle(hands[2]).transform;
         document.getElementById('brightness-toggle').click();
-        document.querySelector('button[data-background="earth"]').click();
+        for (const name of ['gradient', 'orbital', 'earth']) {
+            document.querySelector('button[data-background="' + name + '"]').click();
+        }
         await Promise.all(animations.map(animation => animation.ready));
         const deadline = performance.now() + 2000;
         while (getComputedStyle(hands[2]).transform === before && performance.now() < deadline) {
@@ -96,8 +100,61 @@ try {
         moving: true, continuous: true,
         durations: [43200000, 3600000, 60000], easing: ['linear', 'linear', 'linear']
     });
+    console.log('PASS continuous CSS hands across backdrop switches');
+
+    // Read the rendered geometry in screen coordinates, independently of the model.
+    await page.evaluate(() => {
+        window.clock = initNightstandClock('clock-container', {
+            background: 'orbital', animateHands: false, timeProvider: () => window.now
+        });
+        clock.start();
+    });
+    const observe = iso => page.evaluate(iso => {
+        window.now = new Date(iso);
+        clock.updateNow();
+        const point = (id, x = 0) => {
+            const node = document.getElementById(id);
+            return new DOMPoint(x, 0).matrixTransform(node.getScreenCTM());
+        };
+        const sun = point('orbital-sun');
+        const earth = point('orbital-earth');
+        const pin = point('brasschaat', document.getElementById('brasschaat').cx.baseVal.value);
+        const moon = point('orbital-moon');
+        const angle = (a, b) => Math.atan2(a.y - b.y, b.x - a.x) * 180 / Math.PI;
+        return {
+            pivot: [sun.x, sun.y],
+            year: angle(sun, earth),
+            local: angle(earth, pin) - angle(earth, sun),
+            phase: angle(earth, moon) - angle(earth, sun),
+            light: angle(moon, point('orbital-moon', -1)) - angle(moon, sun)
+        };
+    }, iso);
+    const near = (angle, expected, tolerance) => {
+        const error = Math.abs((angle - expected + 900) % 360 - 180);
+        assert(error < tolerance, `Expected ${expected}° ±${tolerance}°, got ${angle}°`);
+    };
+    for (const [month, angle] of [['01', 90], ['04', 180], ['07', 270], ['10', 360]]) {
+        const frame = await observe('2026-' + month + '-01T00:00:00Z');
+        assert.deepEqual(frame.pivot, [512, 384]);
+        near(frame.year, angle, 2);
+    }
+    const before = await observe('2028-12-31T23:59:00Z');
+    const after = await observe('2029-01-01T00:00:00Z');
+    near(after.year, before.year, .001);
+    near((await observe('2026-03-20T11:50:00Z')).local, 0, 1);
+    near((await observe('2026-03-20T23:50:00Z')).local, 180, 1);
+
+    // https://astropixels.com/almanac/almanac21/almanac2026gmt.html
+    for (const [instant, phase] of [
+        ['01-18T19:52', 0], ['01-26T04:47', 90], ['02-01T22:09', 180], ['02-09T12:43', 270],
+        ['06-15T02:54', 0], ['06-21T21:55', 90], ['06-29T23:57', 180], ['07-07T19:29', 270]
+    ]) {
+        const frame = await observe('2026-' + instant + ':00Z');
+        near(frame.phase, phase, 1);
+        near(frame.light, 0, .01);
+    }
     assert.deepEqual(errors, []);
-    console.log('PASS continuous CSS hands across a backdrop switch');
+    console.log('PASS Orbital year, solar noon/midnight, lunar phases and lighting');
 } finally {
     await browser.close();
 }
