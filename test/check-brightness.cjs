@@ -106,8 +106,8 @@ const server = http.createServer((req, res) => {
         // CSS animations use the browser animation timeline, not the mocked JS timers.
         await page.clock.resume();
         await page.waitForFunction(previous => getComputedStyle(document.getElementById('second-hand')).transform !== previous, hand);
-        for (const resource of ['style.css','readouts.js','script.js','earth.js','earth-math.js','brightness.js']) {
-            assert(requests.some(url => url.endsWith('/' + resource + '?v=readouts-2')));
+        for (const resource of ['style.css','readouts.js','script.js','earth-math.js']) {
+            assert(requests.some(url => url.endsWith('/' + resource + '?v=layouts-1')));
         }
         // Changing the background leaves the dial and both profiles intact.
         const dialTick = await page.locator('.tick').first().elementHandle();

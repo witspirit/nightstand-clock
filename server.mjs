@@ -9,26 +9,31 @@ const listen = (handler, port) => {
 
 if (process.argv.includes('--dev')) {
     const { watch } = await import('rollup');
-    const { default: config } = await import('./rollup.config.mjs');
+    const { default: configs } = await import('./rollup.config.mjs');
     const dir = 'node_modules/.cache/nightstand-clock';
     const serve = sirv(dir, { dev: true });
     const clients = new Set();
 
-    const watcher = watch({
+    const watcher = watch(configs.map(config => ({
         ...config,
         output: {
             ...config.output, dir, sourcemap: true,
-            footer: "new EventSource('/reload').onmessage = function () { location.reload(); };"
+            footer: config.input === 'src/script.ts' ? "new EventSource('/reload').onmessage = function () { location.reload(); };" : ''
         }
-    });
+    })));
 
     let started = false;
+    let failed = false;
     watcher.on('event', async event => {
         await event.result?.close();
-        if (event.code === 'ERROR') console.error(event.error);
-        if (event.code !== 'BUNDLE_END') return;
+        if (event.code === 'START') failed = false;
+        if (event.code === 'ERROR') {
+            failed = true;
+            console.error(event.error);
+        }
+        if (failed || event.code !== 'END') return;
 
-        console.log(`Built in ${event.duration} ms`);
+        console.log('Build complete');
         if (!started) {
             started = true;
             listen((request, response) => {

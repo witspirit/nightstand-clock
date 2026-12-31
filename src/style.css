@@ -126,6 +126,25 @@ html, body {
     transition: opacity var(--transition-speed);
 }
 
+/* Split layout places each readout independently around the pivot. */
+#digital-container.split {
+    top: 0;
+    height: 100%;
+    transform: translateX(-50%);
+}
+.split #digital-time, .split #digital-date {
+    position: absolute;
+    width: 100%;
+    transform: translateY(-50%);
+}
+.split #digital-time {
+    top: 29%;
+    margin-bottom: 0;
+}
+.split #digital-date {
+    top: 71%;
+}
+
 /* Hands */
 .hand {
     position: absolute;

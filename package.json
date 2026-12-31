@@ -6,7 +6,7 @@
     "build": "tsc --noEmit && node build.mjs",
     "preview": "node server.mjs",
     "check": "tsc --noEmit && node build.mjs --check",
-    "test": "npm run build && node test/check-readouts.mjs",
+    "test": "npm run build && node test/check-readouts.mjs && node test/check-layouts.mjs",
     "test:regression": "npm run build && node test/check-brightness.cjs && node test/check-production-cache.cjs && node test/check-production-earth.cjs"
   },
   "devDependencies": {

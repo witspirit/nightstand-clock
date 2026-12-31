@@ -16,7 +16,7 @@ const server=http.createServer((req,res)=>{
  const entry=url.pathname==='/'||url.pathname==='/index.html';
  res.setHeader('Content-Type',entry?'text/html':({'css':'text/css','js':'text/javascript','jpg':'image/jpeg'})[url.pathname.split('.').pop()]||'text/plain');
  res.setHeader('Cache-Control',entry?'no-store':'public, max-age=3600');
- if(entry){let body=html;if(phase==='seed')body=html.replace(/<div id="earth-backdrop"[\s\S]*?<\/div>/,'').replace(/    <script src="earth(?:-math)?\.js[^\n]*\n/g,'');if(phase==='seed'||phase==='unversioned')body=body.replace(/\?v=[^"]+/g,'');res.end(body);return;}
+ if(entry){let body=html;if(phase==='seed')body=html.replace(/    <script src="earth-math\.js[^\n]*\n/g,'');if(phase==='seed'||phase==='unversioned')body=body.replace(/\?v=[^"]+/g,'');res.end(body);return;}
  if(phase==='seed'&&url.pathname==='/style.css'){res.end(oldCSS);return;}
  fs.readFile(path.join(root,url.pathname),(e,b)=>{if(e){res.writeHead(404);res.end();}else res.end(b);});
 });
@@ -41,7 +41,7 @@ const server=http.createServer((req,res)=>{
    assert(Math.abs(d.globe.x+d.globe.width/2-d.dial.x-d.dial.width/2)<.1);assert(Math.abs(d.globe.y+d.globe.height/2-d.dial.y-d.dial.height/2)<.1);
    assert(d.dial.y>=0 && d.dial.y+d.dial.height<=height+.1);results.checks.push({width,height,...d});await p.screenshot({path:`${tmp}/production-cache-after-${width}.jpg`});
   }
-  for(const name of ['style.css','readouts.js','script.js','earth-math.js','earth.js'])assert(requests.some(r=>r.phase==='fixed'&&r.url.startsWith('/'+name+'?v=')),name+' must use a fresh versioned URL');
+  for(const name of ['style.css','readouts.js','script.js','earth-math.js'])assert(requests.some(r=>r.phase==='fixed'&&r.url.startsWith('/'+name+'?v=')),name+' must use a fresh versioned URL');
   await p.clock.runFor(120000);assert.equal(await p.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(0, 0, 0)');assert.deepEqual(errors,[]);
   results.requests=requests;results.errors=errors;fs.writeFileSync(path.join(tmp,'production-cache-results.json'),JSON.stringify(results,null,2)+'\n');console.log('PASS: reproduced cached-asset mismatch; ordinary reload loads corrected resources and centers Earth/clock on black in 3 viewports.');
  }finally{await browser.close();server.close();}

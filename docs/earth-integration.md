@@ -17,7 +17,7 @@ Use the [development server](hosting.md#build-and-preview) to open the [earlier 
 
 ## What changed
 
-The Earth renderer is independent of the clock's CSS hand animation. Its two local images load once. It allocates day/night/output ImageData and a depth table during preparation, then reuses them for a single 512² blend every 60 seconds after the preceding draw. There is no continuous Earth drawing, image frame sequence, polling or live weather request. Hidden/page-hide pauses pending work; resume calculates the current instant and restores one update timer. Unsupported Canvas/solar math, loading failure/timeout or a draw error selects the local daytime still; if that cannot load, the clock remains on black. Successful normal operation does not reload images on resume.
+The Earth renderer is independent of the clock's CSS hand animation. Its two local images load once. It allocates day/night/output ImageData and a depth table during preparation, then reuses them for a single 512² blend on each clock minute change. There is no continuous Earth drawing, image frame sequence, polling or live weather request. Hidden/page-hide pauses pending work; resume calculates the current instant and restarts the shared clock timer. Unsupported Canvas/solar math, loading failure/timeout or a draw error selects the local daytime still; if that cannot load, the clock remains on black. Successful normal operation does not reload images on resume.
 
 The clock uses its original local-time palette. CSS keeps the background black in Earth mode. Gradient suspends the Earth renderer, including on page resume. Selecting Earth again restores the current illumination or still fallback without restarting the hands.
 

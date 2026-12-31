@@ -65,7 +65,13 @@ const server=http.createServer((req,res)=>{let file=path.join(root,decodeURIComp
   for(const earth of [false,true]){
    const p=await page();if(!earth)await p.route('**/assets/earth/*.jpg',r=>r.abort());await p.goto(origin+'/');if(earth)await p.waitForFunction(()=>earthTest.draws===1);
    const start=await p.evaluate(()=>{window.sampling=true;window.gaps=[];window.lastRAF=performance.now();function sample(t){gaps.push(t-lastRAF);lastRAF=t;if(sampling)requestAnimationFrame(sample);}requestAnimationFrame(sample);return {time:document.getElementById('digital-time').textContent,hand:getComputedStyle(document.getElementById('second-hand')).transform};});
-   await p.waitForTimeout(65000);const end=await p.evaluate(()=>{sampling=false;return {time:document.getElementById('digital-time').textContent,hand:getComputedStyle(document.getElementById('second-hand')).transform,maxRAFGap:Math.max(...gaps),telemetry:earthTest};});assert.notEqual(start.time,end.time);assert.notEqual(start.hand,end.hand);if(earth)assert.equal(end.telemetry.draws,2);results.runtime.push({earth,start,end,imageRequests:p.images.length});await p.close();
+   await p.waitForTimeout(65000);const end=await p.evaluate(()=>{sampling=false;return {time:document.getElementById('digital-time').textContent,hand:getComputedStyle(document.getElementById('second-hand')).transform,maxRAFGap:Math.max(...gaps),telemetry:earthTest};});assert.notEqual(start.time,end.time);assert.notEqual(start.hand,end.hand);if(earth){
+    // The shared sample now draws on wall-clock minute changes. A 65 s observation can cross two.
+    const minutes = value => Number(value.slice(0,2))*60 + Number(value.slice(3));
+    const elapsed = (minutes(end.time)-minutes(start.time)+1440)%1440;
+    assert.equal(end.telemetry.draws, 1+elapsed);
+   }
+   results.runtime.push({earth,start,end,imageRequests:p.images.length});await p.close();
   }
   assert.deepEqual(errors,[]);results.errors=errors;fs.writeFileSync(path.join(tmp,'production-earth-results.json'),JSON.stringify(results,null,2)+'\n');console.log('PASS production Earth integration; evidence',path.join(tmp,'production-earth-results.json'));
  }finally{await browser.close();server.close();}

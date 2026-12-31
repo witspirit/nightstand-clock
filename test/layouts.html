@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <base href="../dist/">
+    <title>Clock layout preview</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        #preview {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 10;
+            padding: 12px;
+            background: #131313;
+            border: 1px solid #444;
+            border-radius: 8px;
+        }
+        #preview label { display: block; padding: 6px 0; }
+        #preview select { font: inherit; }
+    </style>
+</head>
+<body>
+    <div id="clock-container"></div>
+    <form id="preview">
+        <label>Layout
+            <select id="layout">
+                <option value="split">Split</option>
+                <option value="classic">Classic</option>
+            </select>
+        </label>
+        <label><input id="time" type="checkbox" checked> Time</label>
+        <label><input id="date" type="checkbox" checked> Day and date</label>
+    </form>
+    <script>window.__TEST_MODE__ = true;</script>
+    <script src="readouts.js"></script>
+    <script src="earth-math.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function preview() {
+            var clock = window.initNightstandClock("clock-container", {
+                layout: document.getElementById("layout").value,
+                readouts: {
+                    time: document.getElementById("time").checked,
+                    date: document.getElementById("date").checked
+                },
+                settings: true
+            });
+            clock.start();
+        }
+        document.getElementById("preview").addEventListener("change", preview);
+        preview();
+    </script>
+</body>
+</html>

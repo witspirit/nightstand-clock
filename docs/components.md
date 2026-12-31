@@ -1,27 +1,45 @@
 # Clock components
 
-[DigitalTime](../src/components/digital-time.ts) and [DayDate](../src/components/readouts.ts) are functional TypeScript components. Each arrow function creates one element, sets its initial contents and returns the element with the callbacks that update it. A closure retains the element for the lifetime of the clock. The browser runs classic JavaScript with no framework or component timers.
+## Try a layout
 
-## Compose a readout
+Run `npm run build` and [serve the repository locally](hosting.md#local-test-pages). Open the [layout preview](http://127.0.0.1:8014/test/layouts.html). Switch between Classic and Split, then uncheck Time or Day and date independently. Uncheck both for the analog dial alone. Tap the top-right corner to swap Earth and Gradient using the real settings panel. Only the local preview has the layout controls.
 
-The layout in [index.html](../src/index.html) supplies the position using an empty `<div id="digital-container"></div>`. The controller calls `mountClockReadouts` once for that host. The layout in `mountReadouts` chooses the components and appends their elements in display order. [CSS](../src/style.css) controls the placement, typography and visual styling.
-
-Both lines are enabled by default. To show just the time, pass the following options at initialization in place of the default clock startup.
+The production entry point in [script.ts](../src/script.ts) selects Classic, with both readouts below the pivot. To try Split with just the time above the pivot, replace the startup options there or run this in the preview console.
 
 ```js
-var clock = window.initNightstandClock('clock-container', {
-    readouts: { date: false }
+var clock = window.initNightstandClock("clock-container", {
+    layout: "split",
+    readouts: { date: false },
+    background: "gradient",
+    settings: false
 });
 clock.start();
 ```
 
-Set `time: false` for the date alone. Disable both or omit the host for an analog-only layout. For manual initialization, set `window.__TEST_MODE__ = true` before loading the controller as in [the test page](../test/index.html). Stop an existing controller before initializing a replacement. Mounting replaces the contents of the dedicated host.
+Change `background` to `"earth"` to swap backdrops. Use `readouts: { time: false }` for the date alone. With `settings: true`, the saved choice takes precedence over the initial background. Reinitializing the same container stops the old clock and replaces its components. A custom page can set `window.__TEST_MODE__ = true` before loading the scripts to skip automatic startup.
+
+## Where to make a change
+
+| Responsibility | Source |
+| --- | --- |
+| Arrange the readouts on the dial | [layout.ts](../src/components/layout.ts) and [style.css](../src/style.css) |
+| Compose the dial, backdrops and optional settings, then dispatch updates | [display.ts](../src/components/display.ts) |
+| Draw ticks and synchronize the CSS hands | [dial.ts](../src/components/dial.ts) |
+| Format digital time or the local day and date | [digital-time.ts](../src/components/digital-time.ts) and [day-date.ts](../src/components/day-date.ts) |
+| Blend the maps or interpolate the daily palette | [earth.ts](../src/components/earth.ts) and [gradient.ts](../src/components/gradient.ts) |
+| Edit profiles and background, or load and save preferences | [settings.ts](../src/components/settings.ts) and [preferences.ts](../src/components/preferences.ts) |
+
+Each arrangement returns the components to mount in display order. For example, add this function alongside `classic` and `split` in [layout.ts](../src/components/layout.ts), include `dateFirst` in the `layouts` object and select `layout: "dateFirst"` at startup.
+
+```ts
+const dateFirst: Arrangement = (host, { time, date }) => [date, time];
+```
+
+A layout can set a class on the host for its own positioning rules, as Split does. Only returned components with a value get mounted and registered for updates.
 
 ## Refresh timing
 
-The controller passes one local `Date` to the hands and readouts on each maintenance tick. Both readouts render on the first sample. After that, `onMinute` runs when the displayed hour or minute changes and `onDay` runs when the local calendar date changes. After sleep or a clock correction, only the current values matter. The year and month are part of the day comparison, so jumping between months at the same day and time updates the date.
-
-For a new component, create its DOM once, supply only the callbacks it needs and register it in the layout. Prefer typed props for variation. Keep rendering details inside the component and shared scheduling outside it.
+The controller passes one local `Date` to the display on every maintenance tick. Both readouts render on the first sample. After that, `onMinute` updates the time when the local hour or minute changes and `onDay` updates the calendar date, including month and year changes. Settings, the palette and visible Earth use the same sample on minute or date changes. CSS advances the hands continuously. Hiding the page suspends the timer and cancels pending map loads. Resume samples once and skips missed ticks.
 
 ## Build and verify
 
@@ -40,7 +58,7 @@ Open [the development clock](http://127.0.0.1:5173/). Save a component, HTML, CS
 | `npm run check` | Runs strict TypeScript and generates the production bundle in memory. Acorn parses every final script, including Rollup's wrapper, as ES5. Leaves `dist/` untouched. |
 | `npm run build` | Runs the same checks and recreates the standalone `dist/` with readable scripts, styles, images and credits. |
 | `npm run preview` | Serves the last build at [port 8000](http://127.0.0.1:8000/) without watching or injecting a client. Build first. |
-| `npm test` | Rebuilds production and checks analog fallback, readout combinations, DOM writes, timing, rollovers, clock corrections, restart and reinitialization. |
+| `npm test` | Rebuilds production and checks both layouts and backgrounds at midnight, analog fallback, readout combinations, DOM writes, timing, rollovers, clock corrections, restart and reinitialization. |
 | `npm run test:regression` | Rebuilds production and checks brightness, cached assets and Earth. Allow several minutes for the simulated day and two 65-second runs. |
 
 Both test commands need a browser. Install Chromium with `npx playwright install chromium` or set `BROWSER_EXECUTABLE` to an existing Chrome executable. For example, use `$env:BROWSER_EXECUTABLE = (Get-Command chrome.exe).Source` in PowerShell.
@@ -65,11 +83,11 @@ export const Weekday = () => {
 };
 ```
 
-Add `import { Weekday } from "./weekday.ts";` at the top of [readouts.ts](../src/components/readouts.ts) and `components.push(Weekday());` where the layout chooses display order. Include the `.ts` extension. Rollup follows the import automatically. Only separate static files such as new images need entries in [staticFiles](../rollup.config.mjs).
+Import `Weekday` in [layout.ts](../src/components/layout.ts) and return it from the desired arrangement, for example `[time, Weekday()]`. Include the `.ts` extension. Rollup follows the import automatically. Only separate static files such as new images need entries in [staticFiles](../rollup.config.mjs).
 
 ### Check the iPad boundary
 
-The HTML loads brightness settings, readouts, the clock controller, Earth math and the Earth renderer in that order. Rollup exposes only the default export as `mountClockReadouts`. If that script fails to load, the controller still starts the analog clock.
+The HTML loads the optional `ClockReadouts` factories from [readouts.ts](../src/components/readouts.ts), Earth math and the clock controller as classic scripts. If the readouts script fails to load, the analog clock still starts. If Earth math or canvas is unavailable, Earth uses the daytime still.
 
 Review browser APIs separately from ES5 syntax. The bundled readouts use the same DOM creation, text updates, local `Date` methods and array operations as before. The generated wrapper adds no runtime loader or polyfills. The reload connection and source maps are development-only. Continue to verify animation, sleep and overnight behavior on iPad 2 Safari, iOS 9.3.5 (13G36), using the [device checks](earth-integration.md).
 

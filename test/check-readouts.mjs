@@ -10,15 +10,13 @@ const exercise = async (time, date) => {
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
 
-    // Isolate the real controller from the independent Earth and brightness timers.
+    // Mount a bare dial and readouts with a controlled time source.
     const html = readFileSync('dist/index.html', 'utf8').split('<script')[0];
     await page.setContent(html.replace(/<link[^>]+>/g, ''));
     await page.addScriptTag({ path: 'dist/readouts.js' });
     await page.addScriptTag({ path: 'dist/script.js' });
 
     const result = await page.evaluate(readouts => {
-        const host = document.getElementById('digital-container');
-        if (host.childElementCount) throw new Error('The layout should supply an empty host');
         const text = id => document.getElementById(id)?.textContent;
         const display = () => [text('digital-time'), text('digital-date')];
 
@@ -40,6 +38,7 @@ const exercise = async (time, date) => {
             onHandResync: event => resyncs.push(event.reason)
         });
 
+        const host = document.getElementById('digital-container');
         const writes = { 'digital-time': 0, 'digital-date': 0 };
         const descriptor = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
         const elements = Array.from(host.children);
@@ -82,7 +81,7 @@ const exercise = async (time, date) => {
 
         const next = window.initNightstandClock('clock-container', { timeProvider: () => start });
         next.start();
-        const remounted = Array.from(host.children, element => element.id);
+        const remounted = Array.from(document.getElementById('digital-container').children, element => element.id);
         const defaultText = display();
         next.stop();
         return { initial, midnight, dayRun, jump, backward, resumed, before, writes, resyncs, remounted, defaultText };
