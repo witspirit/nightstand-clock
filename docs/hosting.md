@@ -27,6 +27,6 @@ aws s3 sync dist/ s3://nightstand-clock.witspirit.be/ --delete --profile witspir
 aws s3 cp dist/index.html s3://nightstand-clock.witspirit.be/index.html --cache-control no-cache --content-type text/html --profile witspirit
 ```
 
-The second command explicitly sets HTML revalidation so clients can discover updated resource URLs. When shipped CSS or JavaScript changes, bump the shared `?v=orbital-1` revision in [the source HTML](../src/index.html) and [the brightness regression](../test/check-brightness.cjs) together before building. See the [cached-resource regression](earth-integration.md#cached-resource-upgrade-correction--2026-11-04).
+The second command explicitly sets HTML revalidation so clients can discover updated resource URLs. When shipped CSS or JavaScript changes, bump the shared `?v=orbital-2` revision in [the source HTML](../src/index.html) and [the brightness regression](../test/check-brightness.cjs) together before building. See the [cached-resource regression](earth-integration.md#cached-resource-upgrade-correction--2026-11-04).
 
 S3 static website hosting serves the [website endpoint](http://nightstand-clock.witspirit.be.s3-website-eu-west-1.amazonaws.com/) and its [DNS alias](http://nightstand-clock.witspirit.be/).

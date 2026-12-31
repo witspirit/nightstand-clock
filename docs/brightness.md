@@ -18,7 +18,13 @@ The Moon always has one bright half facing the Sun. Read the phase from its **po
 
 [Orbital](../src/components/orbital.ts) uses circular paths, exaggerated bodies and distances, a schematic polar map and a straight day/night boundary. It ignores axial tilt, eclipses and orbital inclination. The year uses the fraction of the current UTC calendar year. Rotation uses the existing solar longitude calculation, with mean solar time at 4.494° E as a fallback. Lunar elongation uses the largest longitude terms from Meeus, *Astronomical Algorithms*, chapters 25 and 47. Treat it as a visual guide.
 
-The SVG is built once on first use. Four transforms change on visible minute updates, selection and resume. It requires no additional images, network requests or timers. Orbital shortens the dial ticks and moves the smaller readouts inside the lunar path. Hands can briefly cover the marker. On iPad 2, check SVG repainting across minute changes, the gold dot and date at night brightness, and hand motion after sleep and an overnight run. Try the shared brightness first, then assess whether the Sun needs separate dimming.
+The SVG is built once on first use. Four transforms change on visible minute updates, selection and resume. It requires no additional images, network requests or timers. Orbital shortens the dial ticks and moves the smaller readouts inside the lunar path. Hands can briefly cover the marker. On iPad 2, check SVG repainting across minute changes, the gold dot and date at night brightness, and hand motion after sleep and an overnight run. Compare the two night styles at your usual hardware brightness.
+
+### Night Sun
+
+With **Orbital** selected, open settings and choose **Night** to preview the saved **Night Sun** setting. **Burnt orange** is the default, with a faint glow at 14% of its daytime opacity. **Ember ring** has a dark center, a thin orange rim and no glow. Both keep the same radius. **Day** restores the original Sun immediately.
+
+Return to **Auto** for a 30-minute fade from 07:45 to 08:15 and from 19:45 to 20:15 local time. The Sun, pivot and glow update once a minute and pick up the current color after sleep. The clock and backdrop brightness sliders still follow their usual profile schedule.
 
 ## Brightness
 

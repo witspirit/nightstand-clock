@@ -1,14 +1,19 @@
 export type Background = "earth" | "gradient" | "orbital";
 export type Profile = "day" | "night";
 export type Mode = Profile | "auto";
+export type NightSun = "orange" | "ring";
 export type Brightness = { clock: number; earth: number };
 
 interface Preferences {
     background: Background;
     mode: Mode;
+    nightSun: NightSun;
     day: Brightness;
     night: Brightness;
 }
+
+export const dayStart = 8 * 60;
+export const nightStart = 20 * 60;
 
 const key = "nightstand-brightness-v1";
 
@@ -19,6 +24,7 @@ export const readPreferences = (background: Background): Preferences => {
     const settings: Preferences = {
         background,
         mode: "auto",
+        nightSun: "orange",
         day: { clock: 100, earth: 100 },
         night: { clock: 12, earth: 40 }
     };
@@ -27,6 +33,7 @@ export const readPreferences = (background: Background): Preferences => {
         if (!saved || typeof saved !== "object") return settings;
         if (saved.background === "earth" || saved.background === "gradient" || saved.background === "orbital") settings.background = saved.background;
         if (saved.mode === "auto" || saved.mode === "day" || saved.mode === "night") settings.mode = saved.mode;
+        if (saved.nightSun === "ring") settings.nightSun = "ring";
         const names: Profile[] = ["day", "night"];
         names.forEach(name => {
             const profile = saved[name];

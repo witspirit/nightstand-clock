@@ -220,8 +220,10 @@ body[data-background="earth"], body[data-background="orbital"] {
 body[data-background="gradient"] #earth-controls {
     display: none;
 }
-#orbital-key { display: none; }
-body[data-background="orbital"] #orbital-key { display: block; }
+#orbital-key, #night-sun { display: none; }
+body[data-background="orbital"] #orbital-key,
+body[data-background="orbital"] #night-sun { display: block; }
+#brightness-panel #night-sun button { width: 48%; }
 #orbital-key::before {
     content: "";
     display: inline-block;
@@ -260,8 +262,8 @@ body[data-background="orbital"] #orbital-key { display: block; }
 body[data-background="orbital"] .tick-hour::after { top: 1vmin; height: 3.1vmin; }
 body[data-background="orbital"] .tick-minute::after { top: 1.6vmin; height: 1.7vmin; }
 body[data-background="orbital"] #center-dot {
-    background: #fff3bd;
-    border-color: #ffac38;
+    background: var(--sun-core, #fff3bd);
+    border-color: var(--sun-rim, #ffac38);
 }
 /* Keep the readout corners inside the Moon's innermost pass. */
 body[data-background="orbital"] #digital-time {

@@ -107,7 +107,7 @@ const server = http.createServer((req, res) => {
         await page.clock.resume();
         await page.waitForFunction(previous => getComputedStyle(document.getElementById('second-hand')).transform !== previous, hand);
         for (const resource of ['style.css','readouts.js','script.js','earth-math.js']) {
-            assert(requests.some(url => url.endsWith('/' + resource + '?v=orbital-1')));
+            assert(requests.some(url => url.endsWith('/' + resource + '?v=orbital-2')));
         }
         // Changing the background leaves the dial and both profiles intact.
         const dialTick = await page.locator('.tick').first().elementHandle();
@@ -146,7 +146,59 @@ const server = http.createServer((req, res) => {
         assert.equal(await opacity('#orbital-backdrop'), .55);
         assert(await page.locator('#earth-backdrop').isHidden());
         await page.locator('#brightness-toggle').tap();
+        // Compare both manual previews at the same instant, then let Auto
+        // follow local time. November in Brussels is UTC+1.
+        const sun = () => page.evaluate(() => ({
+            stops: Array.from(document.querySelectorAll('#sunlight stop'), s => s.getAttribute('stop-color')),
+            glow: Number(document.querySelector('#orbital-glow').getAttribute('opacity')),
+            radius: document.querySelector('#orbital-sun').getAttribute('r'),
+            pivot: getComputedStyle(document.querySelector('#center-dot')).backgroundColor
+        }));
+        const day = await sun();
+        assert.deepEqual(day, {
+            stops: ['#fffad2', '#ffcc47', '#ff8826', '#fa501b'],
+            glow: 1, radius: '44', pivot: 'rgb(255, 243, 189)'
+        });
+        assert(await page.locator('#night-sun').isVisible());
+        await selectProfile('night');
+        const orange = await sun();
+        assert.equal(orange.stops[0], '#bd602a');
+        assert.equal(orange.glow, .14);
+        assert.equal(orange.radius, day.radius);
+        await page.locator('[data-night-sun="ring"]').tap();
+        const ring = await sun();
+        assert.deepEqual(ring.stops, Array(4).fill('#241419'));
+        assert.equal(ring.radius, day.radius);
+        assert.equal(ring.glow, 0);
+        await page.reload();
+        assert.deepEqual(await sun(), ring);
+        await page.locator('#brightness-toggle').tap();
+        assert.equal(await page.locator('#night-sun [aria-pressed="true"]').getAttribute('data-night-sun'), 'ring');
+        await selectProfile('day');
+        assert.deepEqual(await sun(), day);
+        await selectProfile('auto');
+
+        const at = async utc => {
+            await page.clock.setSystemTime(new Date('2026-11-08T' + utc + ':00Z'));
+            await page.clock.runFor(1100);
+            return sun();
+        };
+        assert.deepEqual(await at('06:45'), ring);
+        const dawn = await at('07:00');
+        assert.equal(dawn.glow, .5);
+        assert.equal(dawn.stops[0], 'rgb(146,135,118)');
+        assert.deepEqual(await at('07:15'), day);
+        assert.deepEqual(await at('18:45'), day);
+        await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+        assert.deepEqual(await at('19:00'), day);
+        await page.evaluate(() => window.dispatchEvent(new Event('pageshow')));
+        assert.deepEqual(await sun(), dawn);
+        await page.locator('[data-night-sun="orange"]').tap();
+        assert(Math.abs((await sun()).glow - .57) < .001);
+        assert.deepEqual(await at('19:15'), orange);
+        assert.deepEqual(await at('11:00'), day);
         await selectBackground('earth');
+        assert(await page.locator('#night-sun').isHidden());
         assert(await page.locator('#orbital-backdrop').isHidden());
         assert(await page.locator('#orbital-key').isHidden());
         await page.locator('#earth-surface').waitFor({state:'visible'});
@@ -199,7 +251,7 @@ const server = http.createServer((req, res) => {
             await blocked.close();
         }
         assert.deepEqual(errors, []);
-        fs.writeFileSync(path.join(tmp,'brightness-results.json'),JSON.stringify({browser:browser.version(),checks:'background switching, time palette, profiles, schedule boundaries, resume, opacity independence, persistence, corrupt/blocked storage, touch toggle, hidden target, layout, metadata, animation, versioned assets',errors},null,2)+'\n');
+        fs.writeFileSync(path.join(tmp,'brightness-results.json'),JSON.stringify({browser:browser.version(),checks:'background switching, night Sun styles and fades, time palette, profiles, schedule boundaries, resume, opacity independence, persistence, corrupt/blocked storage, touch toggle, hidden target, layout, metadata, animation, versioned assets',errors},null,2)+'\n');
         console.log('PASS production brightness controls; screenshots and results under', tmp);
     } finally { await browser.close(); server.close(); }
 })().catch(error => { console.error(error); server.close(); process.exitCode = 1; });

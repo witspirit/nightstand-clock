@@ -17,9 +17,10 @@ export const mountDisplay = (container: HTMLElement, options: DisplayOptions) =>
     const { dial, parts } = ClockFace(options, window.ClockReadouts);
     const gradient = Gradient(document.body, options.colorStops);
     let background = options.background || (options.settings ? "earth" : "gradient");
+    const orbital = options.settings || background === "orbital" ? Orbital({ face: dial.element }) : undefined;
     const backdrops: { name: Background; layer: ReturnType<typeof Earth> }[] = [];
     if (options.settings || background === "earth") backdrops.push({ name: "earth", layer: Earth() });
-    if (options.settings || background === "orbital") backdrops.push({ name: "orbital", layer: Orbital() });
+    if (orbital) backdrops.push({ name: "orbital", layer: orbital });
     let current: Date;
     let suspended = true;
 
@@ -33,7 +34,8 @@ export const mountDisplay = (container: HTMLElement, options: DisplayOptions) =>
 
     const settings = options.settings ? Settings({
         background,
-        onChange: (next, brightness) => {
+        onChange: (next, brightness, mode, nightSun) => {
+            if (orbital) orbital.setSun(mode, nightSun, current);
             const opacity = String(brightness.clock / 100);
             if (container.style.opacity !== opacity) container.style.opacity = opacity;
             const backdropOpacity = String(brightness.earth / 100);

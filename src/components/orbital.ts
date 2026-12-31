@@ -1,3 +1,6 @@
+import { dayStart, nightStart } from "./preferences.ts";
+import type { Mode, NightSun } from "./preferences.ts";
+
 const radians = Math.PI / 180;
 const earthOrbit = 363;
 const moonOrbit = 68;
@@ -32,6 +35,51 @@ const stars = () => {
     return path;
 };
 
+// Auto follows local wall time so a resume or clock correction lands directly
+// on the right color. Manual profiles always preview the full day or night.
+const nightFraction = (now: Date, mode: Mode) => {
+    if (mode !== "auto") return mode === "night" ? 1 : 0;
+    const minute = now.getHours() * 60 + now.getMinutes();
+    const minutesInsideDay = Math.min(minute - dayStart, nightStart - minute);
+    return Math.max(0, Math.min(1, (15 - minutesInsideDay) / 30));
+};
+
+const sunRenderer = (host: HTMLElement, face: HTMLElement) => {
+    const glow = host.querySelector("#orbital-glow")!;
+    const sun = host.querySelector("#orbital-sun")!;
+    const stops = host.querySelectorAll("#sunlight stop");
+    const day = ["#fffad2", "#ffcc47", "#ff8826", "#fa501b"];
+    const orange = ["#bd602a", "#a14519", "#813114", "#682210"];
+    let previous: number;
+    let previousStyle: NightSun;
+
+    return (now: Date, mode: Mode, style: NightSun) => {
+        const night = nightFraction(now, mode);
+        if (night === previous && (night === 0 || style === previousStyle)) return;
+        previous = night;
+        previousStyle = style;
+        const ring = style === "ring";
+        const blend = (from: string, to: string) => {
+            if (night === 0) return from;
+            if (night === 1) return to;
+            const channels = [1, 3, 5].map(i => {
+                const a = parseInt(from.slice(i, i + 2), 16);
+                const b = parseInt(to.slice(i, i + 2), 16);
+                return Math.round(a + (b - a) * night);
+            });
+            return "rgb(" + channels.join(",") + ")";
+        };
+        for (let i = 0; i < stops.length; i++) {
+            stops[i].setAttribute("stop-color", blend(day[i], ring ? "#241419" : orange[i]));
+        }
+        glow.setAttribute("opacity", String(1 - night * (ring ? 1 : 0.86)));
+        sun.setAttribute("stroke", blend("#ffb430", ring ? "#b35522" : "#bb4d1f"));
+        sun.setAttribute("stroke-width", String(2 + (ring ? night : 0)));
+        face.style.setProperty("--sun-core", blend("#fff3bd", ring ? "#e07c38" : "#d68442"));
+        face.style.setProperty("--sun-rim", blend("#ffac38", ring ? "#a8461b" : "#af501e"));
+    };
+};
+
 const scene = (host: HTMLElement) => {
     // All coordinates are relative to the pivot. The Earth group starts at
     // three o'clock with the Sun to its left. Only the land and pin spin.
@@ -50,10 +98,10 @@ const scene = (host: HTMLElement) => {
                 <stop offset="1" stop-color="#c64d12" stop-opacity="0"/>
             </radialGradient>
             <radialGradient id="sunlight" cx=".42" cy=".4" r=".61">
-                <stop stop-color="#fffad2"/>
-                <stop offset=".59" stop-color="#ffcc47"/>
-                <stop offset=".88" stop-color="#ff8826"/>
-                <stop offset="1" stop-color="#fa501b"/>
+                <stop/>
+                <stop offset=".59"/>
+                <stop offset=".88"/>
+                <stop offset="1"/>
             </radialGradient>
             <radialGradient id="ocean" cx=".26" cy=".42" r=".75">
                 <stop stop-color="#43d2ef"/>
@@ -74,8 +122,8 @@ const scene = (host: HTMLElement) => {
             <circle r="${earthOrbit}" stroke-width="1.5" opacity=".58"/>
             <circle r="${earthOrbit}" stroke-width="9" stroke-dasharray="2 ${Math.PI * earthOrbit / 6 - 2}" opacity=".9"/>
         </g>
-        <circle r="158" fill="url(#corona)"/>
-        <circle id="orbital-sun" r="44" fill="url(#sunlight)" stroke="#ffb430" stroke-width="2"/>
+        <circle id="orbital-glow" r="158" fill="url(#corona)"/>
+        <circle id="orbital-sun" r="44" fill="url(#sunlight)"/>
         <g id="orbital-year">
             <g transform="translate(${earthOrbit} 0)">
                 <circle r="${moonOrbit}" fill="none" stroke="#a8cbeb" stroke-width="1.5" opacity=".52"/>
@@ -123,19 +171,36 @@ const scene = (host: HTMLElement) => {
     };
 };
 
-export const Orbital = () => {
+export const Orbital = ({ face }: { face: HTMLElement }) => {
     const element = document.createElement("div");
     element.id = "orbital-backdrop";
     element.setAttribute("aria-hidden", "true");
-    let draw: ((now: Date) => void) | undefined;
+    let drawOrbits: ReturnType<typeof scene> | undefined;
+    let drawSun: ReturnType<typeof sunRenderer> | undefined;
+    let mode: Mode = "auto";
+    let style: NightSun = "orange";
+    const onMinute = (now: Date) => {
+        if (drawOrbits && drawSun) {
+            drawOrbits(now);
+            drawSun(now, mode, style);
+        }
+    };
     return {
         element,
+        setSun: (nextMode: Mode, nextStyle: NightSun, now: Date) => {
+            mode = nextMode;
+            style = nextStyle;
+            if (drawSun && element.style.display === "block") drawSun(now, mode, style);
+        },
         show: (now: Date) => {
-            if (!draw) draw = scene(element);
-            draw(now);
+            if (!drawOrbits) {
+                drawOrbits = scene(element);
+                drawSun = sunRenderer(element, face);
+            }
+            onMinute(now);
             element.style.display = "block";
         },
         hide: () => { element.style.display = "none"; },
-        onMinute: (now: Date) => { if (draw) draw(now); }
+        onMinute
     };
 };
