@@ -220,41 +220,9 @@ body[data-background="earth"], body[data-background="orbital"] {
 body[data-background="gradient"] #earth-controls {
     display: none;
 }
-#earth-options, #orbital-options { display: none; }
-body[data-background="earth"] #earth-options,
+#orbital-options { display: none; }
 body[data-background="orbital"] #orbital-options { display: block; }
-#brightness-panel .setting-options.star-options button { width: 48%; }
-#starfield {
-    display: none;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 94vmin;
-    height: 94vmin;
-    -webkit-transform: translate(-50%, -50%);
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    overflow: hidden;
-    pointer-events: none;
-}
-#starfield.full-screen {
-    width: 100%;
-    height: 100%;
-    border-radius: 0;
-}
-/* Keep stars from shining through the globe when the night profile dims it. */
-body[data-background="earth"] #starfield::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 90vmin;
-    height: 90vmin;
-    -webkit-transform: translate(-50%, -50%);
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: #000;
-}
+#brightness-panel #orbital-options button { width: 48%; }
 #orbital-key::before {
     content: "";
     display: inline-block;

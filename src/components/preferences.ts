@@ -1,13 +1,13 @@
 export type Background = "earth" | "gradient" | "orbital";
 export type Profile = "day" | "night";
 export type Mode = Profile | "auto";
-export type StarOptions = { earth: boolean; orbital: boolean };
+export type EarthView = "polar" | "plane";
 export type Brightness = { clock: number; earth: number };
 
 export interface Preferences {
     background: Background;
     mode: Mode;
-    fullScreenStars: StarOptions;
+    earthView: EarthView;
     day: Brightness;
     night: Brightness;
 }
@@ -24,7 +24,7 @@ export const readPreferences = (background: Background): Preferences => {
     const settings: Preferences = {
         background,
         mode: "auto",
-        fullScreenStars: { earth: false, orbital: false },
+        earthView: "polar",
         day: { clock: 100, earth: 100 },
         night: { clock: 12, earth: 40 }
     };
@@ -33,10 +33,7 @@ export const readPreferences = (background: Background): Preferences => {
         if (!saved || typeof saved !== "object") return settings;
         if (saved.background === "earth" || saved.background === "gradient" || saved.background === "orbital") settings.background = saved.background;
         if (saved.mode === "auto" || saved.mode === "day" || saved.mode === "night") settings.mode = saved.mode;
-        if (saved.fullScreenStars) {
-            settings.fullScreenStars.earth = saved.fullScreenStars.earth === true;
-            settings.fullScreenStars.orbital = saved.fullScreenStars.orbital === true;
-        }
+        if (saved.earthView === "plane") settings.earthView = "plane";
         const names: Profile[] = ["day", "night"];
         names.forEach(name => {
             const profile = saved[name];

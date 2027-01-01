@@ -52,3 +52,14 @@ The inverse orthographic projection looks straight down on the North Pole. At ze
 | --- | ---: | --- |
 | `polar-day.jpg` | 13139 | `9ed77f8bc1d6b8e6510a1fe4cc88bc9361f2b61d18d43be68dcaf9ce6d6bc483` |
 | `polar-night.jpg` | 9265 | `0e0c0b8915ffaec67c1bf64430779733606ff053718eba86b1fffbae172c1b42` |
+
+## Orbital plane maps
+
+The same NASA originals, credits and reproduction command above also produce `plane-day.jpg` and `plane-night.jpg`. These equirectangular textures cover every longitude and latitudes from 90° N to 30° S. The crop includes the southern edge visible with a 23.44° axial tilt. Chromium downsamples the northern two thirds of each original to 720 × 240 and encodes JPEG at quality 0.91.
+
+The clock projects both textures orthographically from above the orbital plane. Solar declination determines the pole's sunward displacement. The Sun's approximate ecliptic longitude determines how far the pole leans across the Sun–Earth line. The projected day/night boundary is a diameter perpendicular to that line.
+
+| Asset | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `plane-day.jpg` | 37458 | `25ee124c66e5c1b3d6da02a009858b5393d65272699f27011c993a51fc0d0fa0` |
+| `plane-night.jpg` | 24054 | `5b548763e1edf47490c7e97c0cfd6f3ba31d536d002ef23857578e21c49ef966` |

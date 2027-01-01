@@ -12,21 +12,26 @@ Choose **Earth**, **Gradient** or **Orbital**. The choice applies immediately an
 
 ### Stars and readouts
 
-In **Earth**, choose **Off** (default) or **Full screen** under Earth stars. In **Orbital**, choose **Dial only** (default) or **Full screen** under Orbital stars. Each background remembers its own choice. Stars follow the backdrop brightness. Gradient has no stars.
+Stars appear only inside the Orbital dial and follow its brightness. Earlier full-screen preferences are ignored.
 
 Earth and Gradient use Classic, with both readouts below the pivot. Orbital uses Split, with time above and the date below.
 
 ## Reading Orbital
 
-Imagine looking down on the North Pole. Earth starts at the top on January 1 UTC and travels counterclockwise, reaching the left in April, the bottom in July and the right in October. The twelve small marks divide the year evenly. The gold dot on the rotating map marks Brasschaat, Belgium. It faces the Sun at local solar noon and points away at solar midnight. The clock still shows device time.
+Earth starts at the top on January 1 UTC and travels counterclockwise, reaching the left in April, the bottom in July and the right in October. The twelve small marks divide the year evenly. The gold dot on the rotating map marks Brasschaat, Belgium. The clock still shows device time.
+
+Choose **Orbital** in Clock settings, then use **Earth view** to compare the two perspectives. The choice applies immediately and is saved on this device.
+
+- **Polar** (default) looks down the North Pole. The dot traces a circle around the center. The daylight boundary curves to put the pole in darkness in northern winter and sunlight in summer.
+- **Orbital plane** looks straight down on the orbit. The half facing the Sun stays lit. Earth rotates about its tilted axis, so the pole appears off-center and the dot traces an ellipse. In northern summer the dot spends more of each turn in sunlight.
 
 The Moon always has one bright half facing the Sun. Read the phase from its **position**. New Moon is between Earth and the Sun. Follow the small orbit counterclockwise through first quarter to full Moon on the far side, then last quarter. Use the [layout preview](components.md#try-a-layout) to step through these positions. The UTC instants come from the [2026 phase table](https://astropixels.com/almanac/almanac21/almanac2026gmt.html).
 
-[Orbital](../src/components/orbital.ts) uses circular paths, exaggerated bodies and distances, [NASA polar maps](../src/assets/earth/ATTRIBUTION.md#orbital-polar-maps) and a year measured as the fraction of the current UTC calendar year. Both maps rotate with the marker. The Sun's declination accounts for the seasonal effect of Earth's tilt. The day/night boundary curves away from the pole in northern winter and includes the pole in summer. This is a geometric horizon without refraction, terrain or a twilight band. If solar math is unavailable, the fallback uses mean solar time at 4.494° E and an equinox boundary. Lunar elongation uses the largest longitude terms from Meeus, *Astronomical Algorithms*, chapters 25 and 47. Treat it as a visual guide.
+[Orbital](../src/components/orbital.ts) uses circular paths, exaggerated bodies and distances, [NASA day and night maps](../src/assets/earth/ATTRIBUTION.md#orbital-polar-maps) and a year measured as the fraction of the current UTC calendar year. Both views use a geometric horizon without refraction, terrain or a twilight band. If solar math is unavailable, the fallback uses mean solar time at 4.494° E and an equinox boundary. Lunar elongation uses the largest longitude terms from Meeus, *Astronomical Algorithms*, chapters 25 and 47. Treat it as a visual guide.
 
 The [layout preview](components.md#try-a-layout) includes 08:00 in Brasschaat on January 1 and June 21, 2027. Compare the **center** of the gold dot with the boundary. The calculated solar elevations are about −6.9° and +20.6°. The January marker is in darkness even though the brightness profile switches to Day at 08:00. The [published sunrise](https://www.timeanddate.com/astronomy/%402801117) around 08:46 uses the apparent upper edge of the Sun. The geometric center reaches the horizon several minutes later.
 
-The clock loads two small local textures on first use and updates SVG transforms and the daylight mask on visible minutes and resume. If either texture fails, its hemisphere uses a solid fill. The larger Earth and its Moon fit between the readouts and ticks. Hands may briefly cover the marker. Check the revised maps, star settings and hand motion on the iPad after sleep and an overnight run.
+Each view loads its two local textures on first use. Polar rotates SVG images. Orbital plane redraws a small canvas on visible minutes and resume. A missing texture leaves its side a solid color. Without canvas or solar math, Orbital uses Polar. The larger Earth and its Moon fit between the readouts and ticks. Hands may briefly cover the marker. Check the revised maps, view switching and hand motion on the iPad after sleep and an overnight run.
 
 ### Night Sun
 

@@ -10,7 +10,7 @@ const browser = await chromium.launch({ executablePath: process.env.BROWSER_EXEC
 try {
     const page = await browser.newPage();
     for (const [name, file] of [['polar-day', day], ['polar-night', night]]) {
-        const jpeg = await page.evaluate(async data => {
+        const { polar, plane } = await page.evaluate(async data => {
             const image = new Image();
             image.src = 'data:image/jpeg;base64,' + data;
             await image.decode();
@@ -20,6 +20,17 @@ try {
             const h = canvas.height = image.height;
             ctx.drawImage(image, 0, 0);
             const source = ctx.getImageData(0, 0, w, h).data;
+
+            // The orbital-plane view needs all longitudes down to 23.44° S.
+            // Retain 90° N to 30° S, at two pixels per degree.
+            const small = document.createElement('canvas');
+            const target = small.getContext('2d');
+            small.width = 720;
+            small.height = 240;
+            target.imageSmoothingQuality = 'high';
+            target.drawImage(image, 0, 0, w, h * 2 / 3, 0, 0, 720, 240);
+            const encode = () => small.toDataURL('image/jpeg', .91).split(',')[1];
+            const plane = encode();
 
             // Orthographic view from the North Pole. At zero rotation the
             // Brasschaat meridian points left and east is counterclockwise.
@@ -42,14 +53,13 @@ try {
                 }
             }
             ctx.putImageData(result, 0, 0);
-            const small = document.createElement('canvas');
             small.width = small.height = size;
-            const target = small.getContext('2d');
             target.imageSmoothingQuality = 'high';
             target.drawImage(canvas, 0, 0, size, size);
-            return small.toDataURL('image/jpeg', .91).split(',')[1];
+            return { polar: encode(), plane };
         }, readFileSync(file).toString('base64'));
-        writeFileSync(join(output, name + '.jpg'), Buffer.from(jpeg, 'base64'));
+        writeFileSync(join(output, name + '.jpg'), Buffer.from(polar, 'base64'));
+        writeFileSync(join(output, name.replace('polar-', 'plane-') + '.jpg'), Buffer.from(plane, 'base64'));
     }
 } finally {
     await browser.close();

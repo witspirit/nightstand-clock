@@ -27,8 +27,8 @@ Change `background` to `"earth"` or `"orbital"` to swap backdrops. Use `readouts
 | Draw ticks and synchronize the CSS hands | [dial.ts](../src/components/dial.ts) |
 | Format digital time or the local day and date | [digital-time.ts](../src/components/digital-time.ts) and [day-date.ts](../src/components/day-date.ts) |
 | Blend the maps or interpolate the daily palette | [earth.ts](../src/components/earth.ts) and [gradient.ts](../src/components/gradient.ts) |
-| Draw the orbits and project seasonal sunlight onto the polar maps | [orbital.ts](../src/components/orbital.ts) and [orbital-earth.ts](../src/components/orbital-earth.ts) |
-| Render the shared star field and set its coverage per background | [starfield.ts](../src/components/starfield.ts) and [background-settings.ts](../src/components/background-settings.ts) |
+| Draw the orbits and dial stars | [orbital.ts](../src/components/orbital.ts) |
+| Project the polar and tilted Earth views with seasonal sunlight | [orbital-earth.ts](../src/components/orbital-earth.ts) and [plane-earth.ts](../src/components/plane-earth.ts) |
 | Edit profiles and background, or load and save preferences | [settings.ts](../src/components/settings.ts) and [preferences.ts](../src/components/preferences.ts) |
 
 Each arrangement returns the components to mount in display order. For example, add this function alongside `classic` and `split` in [layout.ts](../src/components/layout.ts), include `dateFirst` in the `layouts` object and select `layout: "dateFirst"` at startup.

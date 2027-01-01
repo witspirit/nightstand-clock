@@ -10,7 +10,7 @@ npm run build
 npm run preview
 ```
 
-Open [the production preview](http://127.0.0.1:8000/). The server exposes only `dist/`, with `index.html` at its root. Stop it with Ctrl+C and rebuild before previewing changes. The site includes the compiled readouts, styles, bundled controller with settings, Earth and Orbital renderers, solar math, both pairs of JPEGs and `assets/earth/ATTRIBUTION.md`. Keep the credits with the images. Any static HTTP server can serve this directory.
+Open [the production preview](http://127.0.0.1:8000/). The server exposes only `dist/`, with `index.html` at its root. Stop it with Ctrl+C and rebuild before previewing changes. The site includes the compiled readouts, styles, bundled controller with settings, Earth and Orbital renderers, solar math, all three pairs of JPEGs and `assets/earth/ATTRIBUTION.md`. Keep the credits with the images. Any static HTTP server can serve this directory.
 
 For live editing, run `npm run dev` and open [the development clock](http://127.0.0.1:5173/). See [component development and debugging](components.md#build-and-verify). This server leaves `dist/` alone.
 
@@ -27,6 +27,6 @@ aws s3 sync dist/ s3://nightstand-clock.witspirit.be/ --delete --profile witspir
 aws s3 cp dist/index.html s3://nightstand-clock.witspirit.be/index.html --cache-control no-cache --content-type text/html --profile witspirit
 ```
 
-The second command explicitly sets HTML revalidation so clients can discover updated resource URLs. When shipped CSS or JavaScript changes, bump the shared `?v=orbital-3` revision in [the source HTML](../src/index.html) and [the brightness regression](../test/check-brightness.cjs) together before building. See the [cached-resource regression](earth-integration.md#cached-resource-upgrade-correction--2026-11-04).
+The second command explicitly sets HTML revalidation so clients can discover updated resource URLs. When shipped CSS or JavaScript changes, bump the shared `?v=orbital-4` revision in [the source HTML](../src/index.html) and [the brightness regression](../test/check-brightness.cjs) together before building. See the [cached-resource regression](earth-integration.md#cached-resource-upgrade-correction--2026-11-04).
 
 S3 static website hosting serves the [website endpoint](http://nightstand-clock.witspirit.be.s3-website-eu-west-1.amazonaws.com/) and its [DNS alias](http://nightstand-clock.witspirit.be/).

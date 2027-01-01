@@ -1,3 +1,6 @@
+import type { EarthView } from "./preferences.ts";
+import { PlaneEarth } from "./plane-earth.ts";
+
 const radius = 62;
 const radians = Math.PI / 180;
 
@@ -12,8 +15,7 @@ const daylightPath = (declination: number) => {
     return limb + edge + "Z";
 };
 
-export const OrbitalEarth = (host: HTMLElement) => {
-    const globe = host.querySelector("#orbital-earth")!;
+const PolarEarth = (globe: Element) => {
     // Build through the HTML parser for Safari 9. Both textures turn under
     // the same fixed illumination mask. Solid fills remain if a map fails.
     const texture = (name: string) => `
@@ -62,5 +64,25 @@ export const OrbitalEarth = (host: HTMLElement) => {
         night.setAttribute("transform", spin);
         pin.setAttribute("transform", spin);
         boundary.setAttribute("d", daylightPath(sun ? sun.declination : 0));
+    };
+};
+
+export const OrbitalEarth = (host: HTMLElement, orbit: number) => {
+    const globe = host.querySelector<SVGGElement>("#orbital-earth")!;
+    let polar: ReturnType<typeof PolarEarth> | undefined;
+    let plane: ReturnType<typeof PlaneEarth>;
+    return (now: Date, view: EarthView, angle: number) => {
+        if (view === "plane" && window.EarthSolar) {
+            if (!plane) plane = PlaneEarth(host, orbit, radius);
+            if (plane) {
+                globe.style.display = "none";
+                plane.draw(now, angle);
+                return;
+            }
+        }
+        if (plane) plane.hide();
+        if (!polar) polar = PolarEarth(globe);
+        globe.style.display = "";
+        polar(now);
     };
 };

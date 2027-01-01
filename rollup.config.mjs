@@ -5,7 +5,8 @@ import { parse } from 'acorn';
 const staticFiles = [
     'index.html', 'style.css', 'earth-math.js',
     'assets/earth/day.jpg', 'assets/earth/night.jpg', 'assets/earth/ATTRIBUTION.md',
-    'assets/earth/polar-day.jpg', 'assets/earth/polar-night.jpg'
+    'assets/earth/polar-day.jpg', 'assets/earth/polar-night.jpg',
+    'assets/earth/plane-day.jpg', 'assets/earth/plane-night.jpg'
 ];
 
 const entry = (input, name, assets = []) => ({

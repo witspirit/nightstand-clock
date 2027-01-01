@@ -1,6 +1,6 @@
 import { OrbitalEarth } from "./orbital-earth.ts";
 import { dayStart, nightStart } from "./preferences.ts";
-import type { Mode } from "./preferences.ts";
+import type { EarthView, Mode } from "./preferences.ts";
 
 const radians = Math.PI / 180;
 const earthOrbit = 346;
@@ -59,12 +59,28 @@ const sunRenderer = (host: HTMLElement, face: HTMLElement) => {
     };
 };
 
+// The original 230 stars stay fixed inside the dial.
+const stars = () => {
+    let path = "";
+    for (let i = 1; i <= 230; i++) {
+        const angle = i * 2.4;
+        const radius = Math.sqrt((i * 73) % 231) * 31;
+        path += "M" + Math.round(radius * Math.cos(angle)) + " " + Math.round(radius * Math.sin(angle)) + "h0.1";
+    }
+    return path;
+};
+
 const scene = (host: HTMLElement) => {
     // All coordinates are relative to the pivot. The Earth group starts at
     // three o'clock with the Sun to its left. Only the land and pin spin.
     host.innerHTML = `
     <svg viewBox="-500 -500 1000 1000" xmlns="http://www.w3.org/2000/svg">
         <defs>
+            <radialGradient id="space">
+                <stop stop-color="#08111f"/>
+                <stop offset=".76" stop-color="#102138"/>
+                <stop offset="1" stop-color="#020612"/>
+            </radialGradient>
             <radialGradient id="corona">
                 <stop stop-color="#ffae32"/>
                 <stop offset=".28" stop-color="#ff8f1b" stop-opacity=".63"/>
@@ -85,6 +101,8 @@ const scene = (host: HTMLElement) => {
                 <stop offset="1" stop-color="#04091a" stop-opacity=".9"/>
             </linearGradient>
         </defs>
+        <circle r="500" fill="url(#space)"/>
+        <path id="starfield" d="${stars()}" stroke="#b3daff" stroke-width="2" stroke-linecap="round" opacity=".48"/>
         <g fill="none" stroke="#7199c5">
             <circle r="${earthOrbit}" stroke-width="1.5" opacity=".58"/>
             <circle r="${earthOrbit}" stroke-width="9" stroke-dasharray="2 ${Math.PI * earthOrbit / 6 - 2}" opacity=".9"/>
@@ -105,14 +123,15 @@ const scene = (host: HTMLElement) => {
     </svg>`;
 
     const year = host.querySelector("#orbital-year")!;
-    const drawEarth = OrbitalEarth(host);
+    const drawEarth = OrbitalEarth(host, earthOrbit);
     const moon = host.querySelector("#orbital-moon")!;
-    return (now: Date) => {
+    return (now: Date, view: EarthView) => {
         const yearNumber = now.getUTCFullYear();
         const start = Date.UTC(yearNumber, 0, 1);
         const fraction = (now.getTime() - start) / (Date.UTC(yearNumber + 1, 0, 1) - start);
-        year.setAttribute("transform", "rotate(" + (-90 - 360 * fraction) + ")");
-        drawEarth(now);
+        const angle = -90 - 360 * fraction;
+        year.setAttribute("transform", "rotate(" + angle + ")");
+        drawEarth(now, view, angle);
 
         // North-up view: waxing runs counterclockwise from the sunward side.
         const phase = elongation(now) * radians;
@@ -129,18 +148,23 @@ export const Orbital = ({ face }: { face: HTMLElement }) => {
     element.setAttribute("aria-hidden", "true");
     let drawOrbits: ReturnType<typeof scene> | undefined;
     let drawSun: ReturnType<typeof sunRenderer> | undefined;
+    let view: EarthView = "polar";
     let mode: Mode = "auto";
     const onMinute = (now: Date) => {
         if (drawOrbits && drawSun) {
-            drawOrbits(now);
+            drawOrbits(now, view);
             drawSun(now, mode);
         }
     };
     return {
         element,
-        setSun: (nextMode: Mode, now: Date) => {
+        configure: (nextMode: Mode, nextView: EarthView, now: Date) => {
+            const changed = view !== nextView;
+            view = nextView;
             mode = nextMode;
-            if (drawSun && element.style.display === "block") drawSun(now, mode);
+            if (element.style.display !== "block") return;
+            if (changed && drawOrbits) drawOrbits(now, view);
+            if (drawSun) drawSun(now, mode);
         },
         show: (now: Date) => {
             if (!drawOrbits) {

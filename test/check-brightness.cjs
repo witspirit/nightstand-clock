@@ -32,9 +32,8 @@ const server = http.createServer((req, res) => {
         assert.equal(await pressed.getAttribute('data-background'), name);
         assert.equal(await target.locator('#earth-brightness').isVisible(), name !== 'gradient');
         assert.equal(await target.locator('#digital-container.split').count(), name === 'orbital' ? 1 : 0);
-        for (const id of ['earth', 'orbital']) {
-            assert.equal(await target.locator('#' + id + '-options').isVisible(), name === id);
-        }
+        assert.equal(await target.locator('#orbital-options').isVisible(), name === 'orbital');
+        assert.equal(await target.locator('#earth-options').count(), 0);
     }
     async function selectProfile(name, target = page) {
         await target.locator('#brightness-mode [data-profile="' + name + '"]').tap();
@@ -111,7 +110,7 @@ const server = http.createServer((req, res) => {
         await page.clock.resume();
         await page.waitForFunction(previous => getComputedStyle(document.getElementById('second-hand')).transform !== previous, hand);
         for (const resource of ['style.css','readouts.js','script.js','earth-math.js']) {
-            assert(requests.some(url => url.endsWith('/' + resource + '?v=orbital-3')));
+            assert(requests.some(url => url.endsWith('/' + resource + '?v=orbital-4')));
         }
         // Changing the background leaves the dial and both profiles intact.
         const dialTick = await page.locator('.tick').first().elementHandle();
@@ -145,19 +144,27 @@ const server = http.createServer((req, res) => {
         assert.equal(await page.locator('#backdrop-name').textContent(), 'Orbital');
         assert(await page.locator('#orbital-key').isVisible());
         const stars = page.locator('#starfield');
-        assert.equal(await stars.getAttribute('class'), '');
-        const fullSky = async () => {
-            assert.deepEqual(await stars.boundingBox(), {x: 0, y: 0, ...page.viewportSize()});
-            assert.equal(await opacity('#starfield'), .55);
+        const dialStars = async () => {
+            assert.equal((await stars.getAttribute('d')).split('M').length - 1, 230);
+            const box = await page.locator('#orbital-backdrop').boundingBox();
+            assert(Math.abs(box.width - 768 * .94) < 1 && box.width === box.height);
+            assert(await stars.isVisible());
         };
-        await page.locator('#orbital-options button').last().tap();
-        await fullSky();
+        await dialStars();
+        const view = () => page.locator('#orbital-options [aria-pressed="true"]').getAttribute('data-view');
+        assert.equal(await view(), 'polar');
+        assert.equal(requests.filter(url => url.includes('/plane-')).length, 0);
+        await page.locator('[data-view="plane"]').tap();
+        assert.equal(await view(), 'plane');
+        assert(await page.locator('#plane-earth').isVisible());
+        assert(await page.locator('#polar-day').isHidden());
         await page.setViewportSize({width:768,height:1024});
-        await fullSky();
+        await dialStars();
         await page.setViewportSize({width:1024,height:768});
         await page.reload();
-        await page.locator('#orbital-sun').waitFor({state:'visible'});
-        await fullSky();
+        await page.locator('#plane-earth').waitFor({state:'visible'});
+        assert.equal(await view(), 'plane');
+        await dialStars();
         assert.equal(await page.locator('#digital-container.split').count(), 1);
         assert.equal(imageCount(), beforeReload);
         assert.equal(await opacity('#orbital-backdrop'), .55);
@@ -185,11 +192,13 @@ const server = http.createServer((req, res) => {
         // A saved ember-ring preference from the preceding version is ignored.
         await page.evaluate(key => {
             const saved = JSON.parse(localStorage.getItem(key));
+            saved.fullScreenStars = {earth: true, orbital: true};
             saved.nightSun = 'ring';
             localStorage.setItem(key, JSON.stringify(saved));
         }, key);
         await page.reload();
         assert.deepEqual(await sun(), orange);
+        await dialStars();
         await page.locator('#brightness-toggle').tap();
         await selectProfile('day');
         assert.deepEqual(await sun(), day);
@@ -214,16 +223,18 @@ const server = http.createServer((req, res) => {
         assert.deepEqual(await at('11:00'), day);
         await selectBackground('earth');
         assert(await stars.isHidden());
-        await page.locator('#earth-options button').last().tap();
-        await fullSky();
         await selectBackground('orbital');
-        await page.locator('#orbital-options button').first().tap();
-        assert.equal(await stars.getAttribute('class'), '');
+        assert.equal(await view(), 'plane');
+        await page.locator('[data-view="polar"]').tap();
+        assert.equal(await view(), 'polar');
+        assert(await page.locator('#plane-earth').isHidden());
+        await page.waitForSelector('#polar-day[visibility="visible"]');
+        await dialStars();
         await selectBackground('gradient');
         assert(await stars.isHidden());
         await selectBackground('earth');
         await page.reload();
-        await fullSky();
+        assert(await stars.isHidden());
         assert.equal(await page.locator('#digital-container.split').count(), 0);
         await page.locator('#brightness-toggle').tap();
         assert(await page.locator('#orbital-backdrop').isHidden());
@@ -278,7 +289,7 @@ const server = http.createServer((req, res) => {
             await blocked.close();
         }
         assert.deepEqual(errors, []);
-        fs.writeFileSync(path.join(tmp,'brightness-results.json'),JSON.stringify({browser:browser.version(),checks:'background switching, full-screen stars, automatic layouts, burnt-orange fade, time palette, profiles, schedule boundaries, resume, opacity independence, persistence, corrupt/blocked storage, touch toggle, hidden target, layout, metadata, animation, versioned assets',errors},null,2)+'\n');
+        fs.writeFileSync(path.join(tmp,'brightness-results.json'),JSON.stringify({browser:browser.version(),checks:'background switching, dial stars and Earth views, automatic layouts, burnt-orange fade, time palette, profiles, schedule boundaries, resume, opacity independence, persistence, corrupt/blocked storage, touch toggle, hidden target, layout, metadata, animation, versioned assets',errors},null,2)+'\n');
         console.log('PASS production brightness controls; screenshots and results under', tmp);
     } finally { await browser.close(); server.close(); }
 })().catch(error => { console.error(error); server.close(); process.exitCode = 1; });

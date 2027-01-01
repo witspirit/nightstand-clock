@@ -191,6 +191,87 @@ try {
     assert.equal(lighting.afterSunrise, true);
     assert.equal(lighting.summer, true);
     console.log('PASS polar projection and seasonal lighting at Brasschaat');
+    // Use contrasting maps with a white polar cap to measure the projection
+    // directly in the rendered pixels, independent of the marker calculation.
+    const texture = async color => Buffer.from(await page.evaluate(color => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 720;
+        canvas.height = 240;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, canvas.width, 6);
+        // Patch centered on Brasschaat, wide enough to surround the pin.
+        ctx.fillStyle = '#008000';
+        ctx.fillRect(337, 57, 64, 41);
+        return canvas.toDataURL().split(',')[1];
+    }, color), 'base64');
+    for (const [map, color] of [['day', 'red'], ['night', 'blue']]) {
+        const body = await texture(color);
+        await page.route('**/plane-' + map + '.jpg', route => route.fulfill({ contentType: 'image/png', body }));
+    }
+    await page.evaluate(() => {
+        localStorage.clear();
+        window.clock = initNightstandClock('clock-container', {
+            background: 'orbital', settings: true, animateHands: false, timeProvider: () => window.now
+        });
+        clock.start();
+        document.querySelector('[data-view="plane"]').click();
+    });
+    await page.waitForFunction(() => {
+        const ctx = document.querySelector('#plane-earth').getContext('2d');
+        const row = ctx.getImageData(0, 96, 192, 1).data;
+        return row[4 * 75] === 255 && row[4 * 120 + 2] === 255;
+    });
+    await page.evaluate(() => {
+        const canvas = document.querySelector('#plane-earth');
+        const ctx = canvas.getContext('2d');
+        const size = canvas.width, radius = size / 2;
+        for (const month of [0, 2, 5, 8, 11]) {
+            for (let hour = 0; hour < 24; hour++) {
+                window.now = new Date(Date.UTC(2027, month, 21, hour));
+                clock.updateNow();
+                const data = ctx.getImageData(0, 0, size, size).data;
+                let x = 0, y = 0, gold = 0, px = 0, py = 0, cap = 0;
+                for (let i = 0; i < data.length; i += 4) {
+                    const col = i / 4 % size, row = Math.floor(i / 4 / size);
+                    const r = data[i], g = data[i + 1], b = data[i + 2];
+                    if (r === 255 && g === 205 && b === 86) {
+                        x += col + .5;
+                        y += row + .5;
+                        gold++;
+                    } else if (r === 255 && g === 255 && b === 255) {
+                        px += col + .5;
+                        py += row + .5;
+                        cap++;
+                    } else if (g === 0 && (r === 255 || b === 255) && (col < radius) !== (r === 255)) {
+                        throw Error('Daylight crossed the diameter');
+                    }
+                }
+                x = x / gold - radius;
+                y = y / gold - radius;
+                px = px / cap - radius;
+                py = py / cap - radius;
+                if (!gold || !cap || Math.abs(Math.hypot(px, py) / radius - .398) > .01)
+                    throw Error('Unexpected axial tilt ' + now);
+                if (Math.abs(x + radius * EarthSolar.sun(now).vector[2]) > .3)
+                    throw Error('Marker disagrees with solar elevation ' + now);
+                const angle = new DOMMatrix(getComputedStyle(canvas).transform);
+                if (px * angle.b + py * angle.d > -radius * .37)
+                    throw Error('North pole changed direction on the dial ' + now);
+                // The green patch should surround the pin even as its projected
+                // size changes. Sample along the tangent to the globe's rim.
+                for (const sign of [-1, 1]) {
+                    const step = sign * 11 / Math.hypot(x, y);
+                    const col = Math.floor(radius + x - y * step);
+                    const row = Math.floor(radius + y + x * step);
+                    if (data[4 * (row * size + col) + 1] !== 128) throw Error('Map slipped under marker ' + now);
+                }
+            }
+        }
+    });
+    console.log('PASS orbital-plane tilt, half illumination and Brasschaat alignment');
     assert.deepEqual(errors, []);
     console.log('PASS Orbital year, solar noon/midnight, lunar phases and lighting');
 } finally {

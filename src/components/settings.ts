@@ -1,6 +1,5 @@
-import { BackgroundSettings } from "./background-settings.ts";
 import { dayStart, intensity, nightStart, readPreferences, savePreferences } from "./preferences.ts";
-import type { Background, Brightness, Mode, Preferences, Profile } from "./preferences.ts";
+import type { Background, Brightness, EarthView, Mode, Preferences, Profile } from "./preferences.ts";
 
 interface SettingsProps {
     background: Background;
@@ -33,7 +32,14 @@ export const Settings = ({ background, onChange }: SettingsProps) => {
         <div id="earth-controls">
             <label for="earth-brightness"><b id="backdrop-name">Earth</b> <span id="earth-brightness-value"></span></label>
             <input id="earth-brightness" type="range" min="0" max="100" step="1" value="40">
-            <div id="background-options"></div>
+            <div id="orbital-options">
+                <div class="setting-options" role="group" aria-label="Earth view">
+                    <div>Earth view</div>
+                    <button type="button" data-view="polar">Polar</button>
+                    <button type="button" data-view="plane">Orbital plane</button>
+                </div>
+                <p id="orbital-key">The gold dot marks Brasschaat, Belgium.</p>
+            </div>
         </div>
         <p>Auto: Day 08:00–20:00, Night 20:00–08:00 (local time). Select Day or Night to adjust and preview it.</p>
         <p id="brightness-storage">Settings save on this device. Tap the top-right corner to show or hide controls.</p>
@@ -73,10 +79,9 @@ export const Settings = ({ background, onChange }: SettingsProps) => {
     const markBackground = buttons<Background>("#background-mode button", "data-background", value => {
         settings.background = value;
     });
-    const options = element.querySelector("#background-options")!;
-    const stars = settings.fullScreenStars;
-    options.appendChild(BackgroundSettings({ background: "earth", stars, onChange: change }));
-    options.appendChild(BackgroundSettings({ background: "orbital", stars, onChange: change }));
+    const markView = buttons<EarthView>("#orbital-options button", "data-view", value => {
+        settings.earthView = value;
+    });
     const markMode = buttons<Mode>("#brightness-mode button", "data-profile", value => {
         settings.mode = value;
     });
@@ -109,6 +114,7 @@ export const Settings = ({ background, onChange }: SettingsProps) => {
         const name = settings.background === "orbital" ? "Orbital" : "Earth";
         if (backdropName.textContent !== name) backdropName.textContent = name;
         markMode(settings.mode);
+        markView(settings.earthView);
         clockSlider(profile.clock);
         earthSlider(profile.earth);
         const text = "Adjusting " + active + " profile" +
