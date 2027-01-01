@@ -108,7 +108,6 @@ window.initNightstandClock = initNightstandClock;
 document.addEventListener("DOMContentLoaded", () => {
     if (window.__TEST_MODE__) return;
     const clock = initNightstandClock("clock-container", {
-        layout: "classic",
         settings: true,
         background: "earth"
     });

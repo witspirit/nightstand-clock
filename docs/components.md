@@ -4,7 +4,7 @@
 
 Run `npm run build` and [serve the repository locally](hosting.md#local-test-pages). Open the [layout preview](http://127.0.0.1:8014/test/layouts.html). Switch between Classic and Split, then uncheck Time or Day and date independently. Uncheck both for the analog dial alone. Tap the top-right corner to choose Earth, Gradient or [Orbital](brightness.md#reading-orbital) in the real settings panel. The local **Instant** menu freezes the hands, readouts and backdrop together for solar, lunar and annual comparisons. Pick **Day** in settings to compare all samples at the same brightness, then restore **Auto** and **Live** when finished. **Hide controls** collapses the preview menu.
 
-The production entry point in [script.ts](../src/script.ts) selects Classic, with both readouts below the pivot. To try Split with just the time above the pivot, replace the startup options there or run this in the preview console.
+The production entry point in [script.ts](../src/script.ts) lets the background choose the layout. Orbital uses Split, while Earth and Gradient use Classic. Choose **By background** in the preview for this behavior. An explicit layout takes precedence. To try Split with just the time above the pivot, replace the startup options there or run this in the preview console.
 
 ```js
 var clock = window.initNightstandClock("clock-container", {
@@ -27,7 +27,8 @@ Change `background` to `"earth"` or `"orbital"` to swap backdrops. Use `readouts
 | Draw ticks and synchronize the CSS hands | [dial.ts](../src/components/dial.ts) |
 | Format digital time or the local day and date | [digital-time.ts](../src/components/digital-time.ts) and [day-date.ts](../src/components/day-date.ts) |
 | Blend the maps or interpolate the daily palette | [earth.ts](../src/components/earth.ts) and [gradient.ts](../src/components/gradient.ts) |
-| Draw the Sun, Earth and Moon and rotate the Brasschaat marker | [orbital.ts](../src/components/orbital.ts) |
+| Draw the orbits and project seasonal sunlight onto the polar maps | [orbital.ts](../src/components/orbital.ts) and [orbital-earth.ts](../src/components/orbital-earth.ts) |
+| Render the shared star field and set its coverage per background | [starfield.ts](../src/components/starfield.ts) and [background-settings.ts](../src/components/background-settings.ts) |
 | Edit profiles and background, or load and save preferences | [settings.ts](../src/components/settings.ts) and [preferences.ts](../src/components/preferences.ts) |
 
 Each arrangement returns the components to mount in display order. For example, add this function alongside `classic` and `split` in [layout.ts](../src/components/layout.ts), include `dateFirst` in the `layouts` object and select `layout: "dateFirst"` at startup.

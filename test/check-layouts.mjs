@@ -153,6 +153,44 @@ try {
         near(frame.phase, phase, 1);
         near(frame.light, 0, .01);
     }
+    // Compare the actual SVG daylight mask under the moving marker with the
+    // independent local elevation from the Brasschaat-centered Earth renderer.
+    await page.waitForSelector('#polar-day[visibility="visible"]');
+    await page.waitForSelector('#polar-night[visibility="visible"]');
+    const lighting = await page.evaluate(() => {
+        const mask = document.getElementById('polar-boundary');
+        const pin = document.getElementById('brasschaat');
+        const day = document.getElementById('polar-day');
+        const night = document.getElementById('polar-night');
+        const radius = day.width.baseVal.value / 2;
+        const check = iso => {
+            window.now = new Date(iso);
+            clock.updateNow();
+            const location = new DOMPoint(pin.cx.baseVal.value, 0).matrixTransform(pin.transform.baseVal.getItem(0).matrix);
+            const elevation = Math.asin(EarthSolar.sun(now).vector[2]) * 180 / Math.PI;
+            const lit = mask.isPointInFill(location);
+            if (Math.abs(elevation) > .1 && lit !== (elevation > 0)) throw Error('Wrong lighting ' + iso);
+            for (const map of [day, night]) {
+                if (map.getAttribute('transform') !== pin.getAttribute('transform')) throw Error('Map alignment');
+            }
+            return lit;
+        };
+        for (const month of [0, 2, 5, 8, 11]) {
+            for (let hour = 0; hour < 24; hour++) check(Date.UTC(2027, month, 21, hour));
+        }
+        return {
+            radius, pinRadius: -pin.cx.baseVal.value,
+            winter: check('2027-01-01T07:00:00Z'),
+            afterSunrise: check('2027-01-01T08:00:00Z'),
+            summer: check('2027-06-21T06:00:00Z')
+        };
+    });
+    assert(lighting.radius > 44);
+    assert(Math.abs(lighting.pinRadius / lighting.radius - Math.cos(51.293 * Math.PI / 180)) < .0001);
+    assert.equal(lighting.winter, false);
+    assert.equal(lighting.afterSunrise, true);
+    assert.equal(lighting.summer, true);
+    console.log('PASS polar projection and seasonal lighting at Brasschaat');
     assert.deepEqual(errors, []);
     console.log('PASS Orbital year, solar noon/midnight, lunar phases and lighting');
 } finally {

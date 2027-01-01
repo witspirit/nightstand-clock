@@ -1,9 +1,10 @@
+import { BackgroundSettings } from "./background-settings.ts";
 import { dayStart, intensity, nightStart, readPreferences, savePreferences } from "./preferences.ts";
-import type { Background, Brightness, Mode, NightSun, Profile } from "./preferences.ts";
+import type { Background, Brightness, Mode, Preferences, Profile } from "./preferences.ts";
 
 interface SettingsProps {
     background: Background;
-    onChange: (background: Background, brightness: Brightness, mode: Mode, nightSun: NightSun) => void;
+    onChange: (settings: Preferences, brightness: Brightness) => void;
 }
 
 export const Settings = ({ background, onChange }: SettingsProps) => {
@@ -32,12 +33,7 @@ export const Settings = ({ background, onChange }: SettingsProps) => {
         <div id="earth-controls">
             <label for="earth-brightness"><b id="backdrop-name">Earth</b> <span id="earth-brightness-value"></span></label>
             <input id="earth-brightness" type="range" min="0" max="100" step="1" value="40">
-            <div class="setting-options" id="night-sun" role="group" aria-label="Night Sun">
-                <div>Night Sun</div>
-                <button type="button" data-night-sun="orange" aria-pressed="true">Burnt orange</button>
-                <button type="button" data-night-sun="ring" aria-pressed="false">Ember ring</button>
-            </div>
-            <p id="orbital-key">The gold dot marks Brasschaat, Belgium. Earth and Orbital share this brightness.</p>
+            <div id="background-options"></div>
         </div>
         <p>Auto: Day 08:00–20:00, Night 20:00–08:00 (local time). Select Day or Night to adjust and preview it.</p>
         <p id="brightness-storage">Settings save on this device. Tap the top-right corner to show or hide controls.</p>
@@ -77,9 +73,10 @@ export const Settings = ({ background, onChange }: SettingsProps) => {
     const markBackground = buttons<Background>("#background-mode button", "data-background", value => {
         settings.background = value;
     });
-    const markNightSun = buttons<NightSun>("#night-sun button", "data-night-sun", value => {
-        settings.nightSun = value;
-    });
+    const options = element.querySelector("#background-options")!;
+    const stars = settings.fullScreenStars;
+    options.appendChild(BackgroundSettings({ background: "earth", stars, onChange: change }));
+    options.appendChild(BackgroundSettings({ background: "orbital", stars, onChange: change }));
     const markMode = buttons<Mode>("#brightness-mode button", "data-profile", value => {
         settings.mode = value;
     });
@@ -112,13 +109,12 @@ export const Settings = ({ background, onChange }: SettingsProps) => {
         const name = settings.background === "orbital" ? "Orbital" : "Earth";
         if (backdropName.textContent !== name) backdropName.textContent = name;
         markMode(settings.mode);
-        markNightSun(settings.nightSun);
         clockSlider(profile.clock);
         earthSlider(profile.earth);
         const text = "Adjusting " + active + " profile" +
             (settings.mode === "auto" ? " (Auto)" : " (manual override)");
         if (description.textContent !== text) description.textContent = text;
-        onChange(settings.background, profile, settings.mode, settings.nightSun);
+        onChange(settings, profile);
     };
 
     const show = (open: boolean) => {

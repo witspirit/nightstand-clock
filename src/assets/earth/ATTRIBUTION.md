@@ -35,3 +35,20 @@ The same reduced projections were selected in TASK-2.5 and integrated in TASK-3.
 | `night.jpg` | 29326 | `6681267bd820b9b30d07a9921fe17e3adbfa21c115973bb31add9fa88fa69b0c` |
 
 Encoding reproducibility depends on the Pillow/JPEG version (generated with Pillow 12.3.0). The input checksums are authoritative if NASA replaces downloads.
+
+## Orbital polar maps
+
+The same NASA source images and credits above apply to `polar-day.jpg` and `polar-night.jpg`. On 2027-01-01 both source downloads matched the original hashes. The 512² Brasschaat views omit parts of the Northern Hemisphere, so these small textures use the original global files directly.
+
+To reproduce them with the project's Node and Playwright setup, use the same two downloads as above and an existing output directory. Set `BROWSER_EXECUTABLE` to an installed Chrome if needed.
+
+```sh
+node test/earth/render-polar.mjs world.200409.3x5400x2700.jpg BlackMarble_2016_01deg.jpg src/assets/earth
+```
+
+The inverse orthographic projection looks straight down on the North Pole. At zero rotation the Brasschaat meridian points left. For normalized coordinates with y increasing downwards, latitude is acos(sqrt(x² + y²)) and longitude is 4.494° E plus atan2(y, −x). Equatorial pixels extend outside the disc for edge sampling. An SVG clip removes this padding. Both maps use 6× supersampling, browser downsampling to 192² and JPEG quality 0.91. Encoded bytes may vary by browser.
+
+| Asset | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `polar-day.jpg` | 13139 | `9ed77f8bc1d6b8e6510a1fe4cc88bc9361f2b61d18d43be68dcaf9ce6d6bc483` |
+| `polar-night.jpg` | 9265 | `0e0c0b8915ffaec67c1bf64430779733606ff053718eba86b1fffbae172c1b42` |

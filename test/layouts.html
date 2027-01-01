@@ -28,6 +28,7 @@
     <form id="preview">
         <label>Layout
             <select id="layout">
+                <option value="">By background</option>
                 <option value="split">Split</option>
                 <option value="classic">Classic</option>
             </select>
@@ -37,6 +38,11 @@
         <label>Instant
             <select id="instant">
                 <option value="">Live</option>
+                <optgroup label="Brasschaat · local time">
+                    <option value="2027-01-01T07:00:20Z">Jan 1 · 08:00</option>
+                    <option value="2027-01-01T07:46:20Z">Jan 1 · sunrise</option>
+                    <option value="2027-06-21T06:00:20Z">Jun 21 · 08:00</option>
+                </optgroup>
                 <optgroup label="2026 · Brasschaat">
                     <option value="2026-03-20T11:50:15Z">Solar noon</option>
                     <option value="2026-03-20T23:50:15Z">Solar midnight</option>
@@ -67,7 +73,7 @@
         function preview() {
             var instant = document.getElementById("instant").value;
             var clock = window.initNightstandClock("clock-container", {
-                layout: document.getElementById("layout").value,
+                layout: document.getElementById("layout").value || undefined,
                 readouts: {
                     time: document.getElementById("time").checked,
                     date: document.getElementById("date").checked

@@ -1,3 +1,4 @@
+import type { Background } from "./preferences.ts";
 import { Dial } from "./dial.ts";
 import type { DialOptions } from "./dial.ts";
 
@@ -43,5 +44,11 @@ export const ClockFace = (options: LayoutOptions, factories?: typeof import("./r
         host.appendChild(part.element);
         parts.push(part);
     });
-    return { dial, parts };
+    // The main clock follows the backdrop. A preview can pin a specific layout.
+    const setBackground = (background: Background) => {
+        if (options.layout) return;
+        const name = background === "orbital" ? "split" : "";
+        if (host.className !== name) host.className = name;
+    };
+    return { dial, parts, setBackground };
 };

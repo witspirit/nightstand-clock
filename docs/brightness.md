@@ -10,19 +10,27 @@ Choose **Earth**, **Gradient** or **Orbital**. The choice applies immediately an
 - **Gradient** uses the original colors for the local time of day. The Clock slider still applies. The Earth slider is hidden and keeps its saved values for the next time you select Earth.
 - **Orbital** shows the Sun at the hands’ pivot. It shares the saved Earth brightness in each profile. Adjusting either backdrop also changes the other.
 
+### Stars and readouts
+
+In **Earth**, choose **Off** (default) or **Full screen** under Earth stars. In **Orbital**, choose **Dial only** (default) or **Full screen** under Orbital stars. Each background remembers its own choice. Stars follow the backdrop brightness. Gradient has no stars.
+
+Earth and Gradient use Classic, with both readouts below the pivot. Orbital uses Split, with time above and the date below.
+
 ## Reading Orbital
 
 Imagine looking down on the North Pole. Earth starts at the top on January 1 UTC and travels counterclockwise, reaching the left in April, the bottom in July and the right in October. The twelve small marks divide the year evenly. The gold dot on the rotating map marks Brasschaat, Belgium. It faces the Sun at local solar noon and points away at solar midnight. The clock still shows device time.
 
 The Moon always has one bright half facing the Sun. Read the phase from its **position**. New Moon is between Earth and the Sun. Follow the small orbit counterclockwise through first quarter to full Moon on the far side, then last quarter. Use the [layout preview](components.md#try-a-layout) to step through these positions. The UTC instants come from the [2026 phase table](https://astropixels.com/almanac/almanac21/almanac2026gmt.html).
 
-[Orbital](../src/components/orbital.ts) uses circular paths, exaggerated bodies and distances, a schematic polar map and a straight day/night boundary. It ignores axial tilt, eclipses and orbital inclination. The year uses the fraction of the current UTC calendar year. Rotation uses the existing solar longitude calculation, with mean solar time at 4.494° E as a fallback. Lunar elongation uses the largest longitude terms from Meeus, *Astronomical Algorithms*, chapters 25 and 47. Treat it as a visual guide.
+[Orbital](../src/components/orbital.ts) uses circular paths, exaggerated bodies and distances, [NASA polar maps](../src/assets/earth/ATTRIBUTION.md#orbital-polar-maps) and a year measured as the fraction of the current UTC calendar year. Both maps rotate with the marker. The Sun's declination accounts for the seasonal effect of Earth's tilt. The day/night boundary curves away from the pole in northern winter and includes the pole in summer. This is a geometric horizon without refraction, terrain or a twilight band. If solar math is unavailable, the fallback uses mean solar time at 4.494° E and an equinox boundary. Lunar elongation uses the largest longitude terms from Meeus, *Astronomical Algorithms*, chapters 25 and 47. Treat it as a visual guide.
 
-The SVG is built once on first use. Four transforms change on visible minute updates, selection and resume. It requires no additional images, network requests or timers. Orbital shortens the dial ticks and moves the smaller readouts inside the lunar path. Hands can briefly cover the marker. On iPad 2, check SVG repainting across minute changes, the gold dot and date at night brightness, and hand motion after sleep and an overnight run. Compare the two night styles at your usual hardware brightness.
+The [layout preview](components.md#try-a-layout) includes 08:00 in Brasschaat on January 1 and June 21, 2027. Compare the **center** of the gold dot with the boundary. The calculated solar elevations are about −6.9° and +20.6°. The January marker is in darkness even though the brightness profile switches to Day at 08:00. The [published sunrise](https://www.timeanddate.com/astronomy/%402801117) around 08:46 uses the apparent upper edge of the Sun. The geometric center reaches the horizon several minutes later.
+
+The clock loads two small local textures on first use and updates SVG transforms and the daylight mask on visible minutes and resume. If either texture fails, its hemisphere uses a solid fill. The larger Earth and its Moon fit between the readouts and ticks. Hands may briefly cover the marker. Check the revised maps, star settings and hand motion on the iPad after sleep and an overnight run.
 
 ### Night Sun
 
-With **Orbital** selected, open settings and choose **Night** to preview the saved **Night Sun** setting. **Burnt orange** is the default, with a faint glow at 14% of its daytime opacity. **Ember ring** has a dark center, a thin orange rim and no glow. Both keep the same radius. **Day** restores the original Sun immediately.
+Select **Night** to preview the burnt-orange Sun with a faint glow at 14% of its daytime opacity. **Day** restores the original Sun immediately. The radius stays constant. Older Ember ring selections are ignored.
 
 Return to **Auto** for a 30-minute fade from 07:45 to 08:15 and from 19:45 to 20:15 local time. The Sun, pivot and glow update once a minute and pick up the current color after sleep. The clock and backdrop brightness sliders still follow their usual profile schedule.
 
